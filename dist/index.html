@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="小桔 SaaS 负反馈事件校对工作台">
+<title>小桔 SaaS 负反馈工作台</title>
+<style>
+:root{--ink:#172238;--muted:#52617a;--line:#e0e7f1;--paper:#fff;--bg:#f2f5fb;--blue:#245be4;--blue-dark:#1946b6;--sidebar:#101a31;--secondary:#edf3ff;--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}button,input,select,textarea{font:inherit}button,select{cursor:pointer}button{color:inherit}a{color:var(--blue-dark)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid #527ef2;outline-offset:2px}[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--sidebar);color:#dbe5ff;padding:31px 17px 20px;display:flex;flex-direction:column;position:sticky;top:0;align-self:start;height:100vh}.brand{display:flex;gap:11px;align-items:center;padding:0 8px 33px}.mark{width:39px;height:39px;border-radius:12px;background:#376df3;display:grid;place-items:center;color:white;font-size:21px;font-weight:800}.brand b{display:block;color:white;font-size:16px}.brand small,.side-foot small{display:block;font-size:13px;color:#a6b7dd}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;text-align:left;color:#bac9e9;padding:11px 13px;border-radius:9px;font-size:15px;display:flex;align-items:center;gap:12px;width:100%}.nav button:hover{background:#1a2949;color:white}.nav button[aria-current="page"]{background:#213a70;color:#fff}.nav-symbol{font-size:19px;width:23px;text-align:center;line-height:1}.side-foot{margin-top:auto;border-top:1px solid #303e59;padding:18px 8px 0;font-size:14px;color:#dce6ff}
+main{min-width:0;padding:29px clamp(20px,3.1vw,50px) 44px;max-width:1700px;width:100%;margin:auto}.mast{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:21px;border-bottom:1px solid var(--line)}.breadcrumb{font-size:14px;color:var(--muted)}.breadcrumb b{color:var(--ink);margin-left:6px}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.btn{border:1px solid #d3ddec;background:#fff;padding:8px 13px;border-radius:9px;font-weight:650;font-size:14px;min-height:41px}.btn:hover{background:#f3f6fd}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.primary:hover{background:var(--blue-dark)}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.subtle{background:var(--secondary);color:var(--blue-dark);border-color:transparent}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 20px}.hero h1{font-size:clamp(27px,3vw,39px);margin:0;line-height:1.2;letter-spacing:-.035em}.hero p{margin:7px 0 0;color:var(--muted);font-size:15px}.pill{padding:4px 9px;border-radius:7px;background:#edf2fa;color:#3e5170;font-size:13px;font-weight:700;display:inline-block;white-space:nowrap}.pill.demo{background:#e7efff;color:#214da8}.pill.negative{background:#fce9e7;color:#a22d23}.pill.pending{background:#fff0d5;color:#805111}.pill.done{background:#e3f4ee;color:#17634f}.pill.none{background:#edf0f5;color:#46556f}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}.metric,.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}.metric{padding:16px 17px 13px}.metric-head{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--muted);font-size:14px}.metric-head span:last-child{background:#edf3ff;color:var(--blue-dark);border-radius:8px;width:28px;text-align:center}.metric strong{display:block;font-size:31px;font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.35}.metric small{color:var(--muted);font-size:13px}.metric.rate{background:#e9f0ff;border-color:#d9e5ff}.metric.rate strong{color:var(--blue-dark)}
+.charts{display:grid;grid-template-columns:1.34fr 1fr;gap:15px;margin-bottom:17px}.panel{min-width:0;padding:17px 18px}.panel h2{font-size:18px;margin:0;line-height:1.35}.panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:11px}.muted{color:var(--muted);font-size:14px}.legend{display:flex;gap:11px;flex-wrap:wrap;color:var(--muted);font-size:13px}.legend span:before{content:"";display:inline-block;vertical-align:middle;margin-right:5px;width:9px;height:9px;border-radius:2px;background:#bfd1ff}.legend span:last-child:before{background:#3467e8}.trend{height:188px;display:flex;flex-direction:column;padding:9px 0 0}.plot{display:grid;grid-template-columns:32px minmax(0,1fr);min-height:0;height:100%}.axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:0 8px 20px 0;color:var(--muted);font-size:12px}.plot-inner{min-width:0;display:flex;flex-direction:column}.bars{flex:1;display:grid;align-items:end;background:repeating-linear-gradient(to top, #e8edf6 0 1px,transparent 1px 25%);border-bottom:1px solid #dfe7f4}.group{height:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:0 3px}.vbar{width:min(24px,36%);background:#c0d2ff;border-radius:4px 4px 0 0}.vbar.neg{background:#3164e6}.xaxis{display:grid;text-align:center;color:var(--muted);font-size:12px;padding-top:4px}.xaxis span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mix{display:grid;gap:7px}.mix-row{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;align-items:center;gap:9px;font-size:13px}.track{background:#edf1f8;border-radius:7px;height:8px;overflow:hidden}.track i{display:block;background:#3a6dea;height:100%;border-radius:7px}.mix-row:last-child .track i{background:#9aaccd}.mix-row b{text-align:right;font-size:13px}
+.queue{padding:0}.queue .panel-head,.filters{padding:16px 18px 0}.queue .panel-head{margin:0}.filters{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}.field{border:1px solid #d4deed;border-radius:8px;background:#fff;color:var(--ink);padding:7px 10px;min-height:40px;font-size:14px;min-width:0}.field.search{min-width:min(100%,260px);flex:1}.filters select{flex:0 1 auto}.field::placeholder{color:#64728a}select.field{appearance:none;padding-right:32px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2352617a' stroke-width='1.5' d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center;background-size:11px}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px;text-align:left}th{background:#f5f7fc;color:#465775;font-size:13px;font-weight:700;white-space:nowrap;padding:9px 12px;border-top:1px solid var(--line)}td{padding:10px 12px;border-top:1px solid #edf0f6;font-size:14px;vertical-align:middle}th:first-child,td:first-child{padding-left:18px}th:last-child,td:last-child{padding-right:18px}.event-button{padding:0;border:0;background:transparent;color:var(--blue-dark);font-weight:750;font-size:14px}.event-button:hover{text-decoration:underline}.summary-text{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:370px;display:block}.subtext{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap}.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}.pager .btn{padding:4px 10px;min-height:32px}.empty{padding:34px 14px;text-align:center;color:var(--muted)}
+.rules-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.rules-grid article:last-child{grid-column:1/-1}.rules-grid p,.rules-grid li{color:#374661;font-size:15px}.rules-grid ul,.rules-grid ol{padding-left:22px}.rules-grid details{border-top:1px solid var(--line);padding:10px 0}.rules-grid summary{cursor:pointer;font-weight:700}.rules-grid article:last-child h2{margin-bottom:11px}
+dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box-shadow:0 15px 60px #101a3133}dialog::backdrop{background:#101a3177}#detail{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,545px);height:100dvh;max-width:none;overflow:auto}.drawer-head,.drawer-footer{padding:15px 21px;background:white;position:sticky;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}.drawer-head{top:0;border-bottom:1px solid var(--line)}.drawer-footer{bottom:0;border-top:1px solid var(--line)}.drawer-head h2{margin:0;font-size:23px}.drawer-body{padding:18px 21px}.evidence{background:#f4f7ff;border:1px solid #e0e8fb;padding:12px 14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 13px}.refs{display:grid;grid-template-columns:128px 1fr;gap:5px 8px;font-size:14px}.refs dt{color:var(--muted)}.refs dd{margin:0;overflow-wrap:anywhere}.rule-line{padding-top:11px;margin-top:13px;border-top:1px solid var(--line)}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edit-grid label{font-size:14px;font-weight:650}.edit-grid .field{width:100%;display:block;margin-top:4px}.edit-grid .wide{grid-column:1/-1}textarea.field{resize:vertical}.close{width:36px;height:36px;font-size:22px;padding:0}.modal{border-radius:15px;width:min(calc(100% - 28px),540px);padding:22px}.modal h2{margin:0 0 7px}.modal p{margin:7px 0 14px;color:var(--muted);font-size:15px}.modal .actions{margin-top:14px}.modal input{max-width:100%;font-size:14px}.notice{min-height:20px;color:#a22d23;font-size:14px}.toast{position:fixed;bottom:16px;right:20px;background:#152445;color:white;padding:10px 15px;border-radius:9px;z-index:4;max-width:calc(100% - 40px);font-size:14px}
+@media(max-width:1100px){.layout{grid-template-columns:184px minmax(0,1fr)}.sidebar{padding-inline:12px}.summary-text{max-width:220px}.metric{padding-inline:12px}.mix-row{grid-template-columns:77px minmax(0,1fr) 32px;gap:6px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:12px 15px;align-items:center;flex-direction:row;justify-content:space-between;gap:8px}.brand{padding:0}.brand small,.side-foot,.nav-symbol{display:none}.brand b{font-size:14px}.mark{width:31px;height:31px;font-size:16px}.nav{display:flex;gap:3px}.nav button{padding:6px 8px;white-space:nowrap;font-size:13px}main{padding-top:13px}}
+@media(max-width:630px){main{padding-inline:12px}.mast{align-items:flex-start;flex-direction:column;padding-bottom:12px}.hero{margin-top:18px;align-items:flex-start}.hero h1{font-size:25px}.metrics,.charts{grid-template-columns:1fr 1fr;gap:9px}.charts,.rules-grid{grid-template-columns:1fr}.metric strong{font-size:25px}.metric-head span:last-child{display:none}.summary-text{max-width:203px}.filters .field.search{flex-basis:100%}.panel{padding-inline:12px}.queue{padding:0}.panel-head .legend{justify-content:flex-end}.sidebar{padding-inline:8px}.brand{gap:5px}.nav button{padding:6px}.pager{padding-inline:10px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar"><div class="brand"><div class="mark" aria-hidden="true">桔</div><div><b>小桔 SaaS</b><small>运营工作台</small></div></div>
+<nav class="nav" aria-label="工作台导航"><button data-view="overview" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>概览</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件校对</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
+<div class="side-foot">数据存储在本机浏览器<small>负反馈判断规范 V2.0</small></div></aside>
+<main>
+<header class="mast"><div class="breadcrumb">负反馈工作台 <b id="crumb">/ 概览</b></div><div class="actions"><button class="btn" id="open-export" type="button">导出结果</button><button class="btn primary" id="open-import" type="button">导入事件 CSV</button></div></header>
+<section class="hero"><div><h1 id="title">负反馈概览</h1><p id="dataset"></p></div><span class="pill demo" id="mode">演示数据</span></section>
+<section id="dashboard" aria-label="事件统计">
+<div class="metrics" id="metrics"></div>
+<div class="charts">
+<section class="panel"><div class="panel-head"><h2>事件趋势</h2><div class="legend"><span>全部事件</span><span>负反馈</span></div></div><div id="trend" class="trend"></div></section>
+<section class="panel"><div class="panel-head"><h2>一级分类分布</h2><span class="muted">负反馈事件</span></div><div id="mix" class="mix"></div></section>
+</div></section>
+<section class="panel queue" id="queue"><div class="panel-head"><div><h2>事件校对</h2><span class="muted">打开事件可核对证据并修订分类</span></div><button class="btn subtle" id="to-reviews" type="button">查看全部</button></div>
+<div class="filters" id="filters">
+<input class="field search" id="query" type="search" placeholder="搜索事件 ID、摘要、关键词或原表行号" aria-label="搜索事件">
+<select class="field" id="decision-filter" aria-label="筛选判定"><option value="">全部判定</option><option>负反馈</option><option>非负反馈</option><option>待核</option><option>未识别</option></select>
+<select class="field" id="class-filter" aria-label="筛选一级分类"><option value="">全部一级分类</option></select>
+<select class="field" id="review-filter" aria-label="筛选校对状态"><option value="">全部校对状态</option><option>待校对</option><option>已校对</option></select>
+</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">反馈摘要</th><th scope="col">当前判定</th><th scope="col">一级分类</th><th scope="col">校对</th></tr></thead><tbody id="events"></tbody></table></div>
+<div class="pager"><span id="result-count"></span><div class="actions"><button id="prev" class="btn" type="button">上一页</button><span id="page-count"></span><button id="next" class="btn" type="button">下一页</button></div></div>
+</section>
+<section id="rules" class="rules-grid" hidden></section>
+</main></div>
+
+<dialog class="modal" id="import-dialog"><form id="import-form"><div class="panel-head"><h2>导入事件明细</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p>选择含「事件ID」「负反馈初判」的校对明细 CSV，或重新导入本工作台导出的 CSV 继续校对。</p><input id="import-file" type="file" accept=".csv,text/csv" aria-label="选择事件 CSV" required><p id="import-note"></p><div id="import-error" class="notice" role="alert"></div><div class="actions"><button class="btn primary" type="submit">确认导入</button><button class="btn" type="button" id="show-demo">浏览演示</button></div></form></dialog>
+<dialog class="modal" id="export-dialog"><div class="panel-head"><h2>导出结果</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p id="export-note"></p><div class="actions"><button class="btn primary" id="export-all" type="button">全部事件 CSV</button><button class="btn" id="export-filtered" type="button">当前筛选 CSV</button><button class="btn" id="export-json" type="button">Agent JSON</button></div></dialog>
+<dialog id="detail" aria-labelledby="detail-title"><form id="review-form"><header class="drawer-head"><div><div class="muted" id="detail-meta"></div><h2 id="detail-title">事件校对</h2></div><button type="button" class="btn close" data-close aria-label="关闭">×</button></header>
+<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line">校对结论</h3>
+<div class="edit-grid"><label>事件判定<select class="field" id="review-decision"><option value="">请选择</option><option>负反馈</option><option>非负反馈</option><option>待核</option></select></label><label>一级分类<select class="field" id="review-l1"></select></label><label>二级分类<input class="field" id="review-l2" list="l2-options" maxlength="70" autocomplete="off"></label><label>三级分类<input class="field" id="review-l3" list="l3-options" maxlength="100" autocomplete="off"></label><datalist id="l2-options"></datalist><datalist id="l3-options"></datalist><label class="wide">修订说明<textarea class="field" id="review-note" rows="3" maxlength="1500" placeholder="记录改类依据、需合并的事件 ID 或拆分说明"></textarea></label></div><div class="notice" id="review-error" role="alert"></div></div>
+<footer class="drawer-footer"><button class="btn" type="button" data-close>关闭</button><button class="btn primary" type="submit">保存校对</button></footer></form></dialog>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+"use strict";
+const columns=["事件ID","首条时间","末条时间","聊天类型","会话代号","业务主题","负反馈初判","一级分类","二级分类","三级分类","判断依据","关键词或证据","外部证据摘要","外部消息原表行号","负反馈证据行号","相关回复候选行号","处理结果","校对状态","人工修订"];
+const reviewColumns=["最终判定","校对一级","校对二级","校对三级","工作台校对状态","校对时间","校对说明"];
+const taxonomy={
+ "客服问题":{"响应与跟进":["回应慢","无人回应","长期未跟进"],"配置操作":["误配","漏配","执行延迟"],"人员交接":["无人接续"]},
+ "产品问题":{"功能缺失或范围限制":["入口缺失","不支持自助","不支持批量"],"功能不全或流程不便":["筛选受限","重复人工操作","导出受限"],"功能结果异常":["开具失败或应开未开","开票状态异常","支付／消单／退款状态异常","班结或报表统计差异","优惠或权益结果异常","业务记录缺失"]},
+ "硬件问题":{"收银终端":["POS 卡死","双屏机黑屏","终端卡顿／崩溃／启动异常"],"前场与采集设备":["集线器无响应","油枪无信号"],"小票与外设":["打印／外设无响应","蓝牙连接异常"]},
+ "第三方问题":{"支付宝":["支付宝支付后开票异常","接口异常"],"微信":["接口异常","平台能力限制"],"慧穗":["开票接口异常"],"诺诺":["开票或送达异常"],"税务平台":["税局开票额度不足","税务平台异常"],"其他第三方":["平台限制","支付通道异常"]},
+ "BUG":{"支付与订单":["回调并发覆盖","状态机错误"],"发票":["状态同步缺陷","字段校验错误"],"报表与权益":["漏算","重复计数","扣减逻辑缺陷"]},
+ "一级归因待核":{}
+};
+const demoRows=[
+ ["01","发票","是","产品问题","功能结果异常","开具失败或应开未开","当班顾客付款后无法开具发票。","开票失败"],
+ ["01","业务配置","未识别","","","","门店申请下周起调整挂牌展示。",""],
+ ["02","收银终端","是","硬件问题","收银终端","POS 卡死","同一台 POS 在结算时反复卡住。","反复卡住"],
+ ["02","业务配置","未识别","","","","门店申请提前设置柴油活动。",""],
+ ["03","资金","是","产品问题","功能结果异常","支付／消单／退款状态异常","付款成功后订单仍显示待支付。","仍显示待支付"],
+ ["03","会员","未识别","","","","询问如何查看会员积分。",""],
+ ["04","服务响应","是","客服问题","响应与跟进","无人回应","门店反馈同一配置请求多次留言后仍无回复。","仍无回复"],
+ ["04","发票","未识别","","","","询问后台如何批量导出发票。",""],
+ ["04","对账","是","产品问题","功能结果异常","班结或报表统计差异","门店发现交班单和后台实收金额不一致。","金额不一致"],
+ ["05","开票额度","是","第三方问题","税务平台","税局开票额度不足","门店开票受阻，关联回复确认税务平台额度不足。","额度不足"],
+ ["05","普通咨询","未识别","","","","询问参加本月活动的条件。",""],
+ ["06","交付","是","一级归因待核","","","用户报告未收票，现有内容不足以确认原因。","未收票"],
+ ["06","优惠","未识别","","","","请求给车队添加按升优惠。",""],
+ ["06","交易退款","是","BUG","支付与订单","状态机错误","演示情境中，技术确认支付回调覆盖了订单状态。","技术确认"],
+ ["07","优惠","未识别","","","","门店发来当日活动方案，要求按时开启。",""],
+ ["07","账户","未识别","","","","店长询问员工账户开通流程。",""]
+];
+const demo={name:"内置示例",demo:true,headers:columns,rows:demoRows.map((a,i)=>({
+ "事件ID":"DEMO-"+String(i+1).padStart(3,"0"),"首条时间":"2026-11-"+a[0]+" 09:30:00","业务主题":a[1],"负反馈初判":a[2],"一级分类":a[3],"二级分类":a[4],"三级分类":a[5],"外部证据摘要":a[6],"关键词或证据":a[7],"判断依据":"虚构校对示例","校对状态":"待逐条校对"
+}))};
+const $=id=>document.getElementById(id);
+const num=n=>n.toLocaleString("zh-CN");
+const names={overview:["概览","负反馈概览"],reviews:["事件校对","事件校对"],rules:["判断规则","负反馈判断规则"]};
+const CATEGORIES=Object.keys(taxonomy);
+let database=null, savedReal=null, source=demo, view="overview", page=1, active=null, filtered=[], toastTimer;
+const el=(tag,t="",cls="")=>{const n=document.createElement(tag);if(t!==""&&t!=null)n.textContent=t;if(cls)n.className=cls;return n};
+function text(id,value){$(id).textContent=value}
+function option(value,label=value){const o=el("option",label);o.value=value;return o}
+function pill(t,style){return el("span",t,"pill "+style)}
+function toast(message){text("toast",message);$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3400)}
+function dateOf(row){return (row["首条时间"]||"").match(/^\d{4}-\d{2}-\d{2}/)?.[0]||""}
+function decision(row){if(row["最终判定"])return row["最终判定"];return ["是","负反馈","TRUE","1"].includes(row["负反馈初判"])?"负反馈":["否","非负反馈"].includes(row["负反馈初判"])?"非负反馈":row["负反馈初判"]==="待核"?"待核":"未识别"}
+function reviewed(row){return row["工作台校对状态"]==="已校对"}
+function category(row,level=1){
+ if(decision(row)!=="负反馈")return "";
+ return (reviewed(row)?row[["","校对一级","校对二级","校对三级"][level]]:row[["","一级分类","二级分类","三级分类"][level]]) || (level===1?"一级归因待核":"");
+}
+function openStore(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error("当前浏览器不支持本地存储"));return}
+  const req=indexedDB.open("xiaoju-feedback-v2",1);
+  req.onupgradeneeded=()=>req.result.createObjectStore("workbench");
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+function restore(){return new Promise((resolve,reject)=>{
+  const req=database.transaction("workbench").objectStore("workbench").get("current");
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+})}
+function persist(data){
+ if(!database)return Promise.reject(Error("浏览器本地存储不可用"));
+ return new Promise((resolve,reject)=>{
+  const tx=database.transaction("workbench","readwrite");
+  tx.objectStore("workbench").put(data,"current");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("保存中断"));
+ });
+}
+function parseCSV(data){
+ const rows=[];let row=[],value="",quoted=false,closed=false;
+ for(let i=data.charCodeAt(0)===0xfeff?1:0;i<data.length;i++){
+  const c=data[i];
+  if(quoted){if(c==='"'){if(data[i+1]==='"'){value+='"';i++}else{quoted=false;closed=true}}else value+=c;continue}
+  if(c==='"'&&value===""&&!closed){quoted=true;continue}
+  if(c===","||c==="\n"||c==="\r"){
+   row.push(value);value="";closed=false;
+   if(c!==","){if(c==="\r"&&data[i+1]==="\n")i++;if(row.some(v=>v!==""))rows.push(row);row=[]}
+   continue;
+  }
+  if(closed)throw Error("CSV 引号结束后有多余字符。");
+  value+=c;
+ }
+ if(quoted)throw Error("CSV 存在未闭合的引号。");
+ if(row.length||value){row.push(value);if(row.some(v=>v!==""))rows.push(row)}
+ return rows;
+}
+function parseDataset(raw,name){
+ const arr=parseCSV(raw), headers=(arr.shift()||[]).map(s=>s.trim());
+ if(!headers.includes("事件ID")||!headers.includes("负反馈初判"))throw Error("缺少「事件ID」或「负反馈初判」列，请选择事件校对明细 CSV。");
+ if(new Set(headers).size!==headers.length)throw Error("CSV 有重复列名。");
+ if(!arr.length)throw Error("CSV 中没有事件记录。");
+ const ids=new Set();
+ const rows=arr.map((values,i)=>{
+  if(values.length!==headers.length)throw Error("第 "+(i+2)+" 条 CSV 记录的列数与表头不一致。");
+  const r=Object.fromEntries(headers.map((k,j)=>[k,values[j]]));
+  const id=r["事件ID"].trim();
+  if(!id||ids.has(id))throw Error("事件 ID 为空或重复，请检查第 "+(i+2)+" 条 CSV 记录。");
+  ids.add(id);r["事件ID"]=id;
+  if(r["最终判定"]&&!["负反馈","非负反馈","待核"].includes(r["最终判定"]))throw Error("事件 "+id+" 的最终判定不在允许范围内。");
+  return r;
+ });
+ return {name,demo:false,headers,rows};
+}
+function csvString(headers,rows){
+ const quote=value=>{const s=String(value??"");return '"'+(/^[\s]*[=+\-@]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"'};
+ return "\uFEFF"+[headers.map(quote).join(","),...rows.map(row=>headers.map(k=>quote(row[k])).join(","))].join("\r\n");
+}
+function lines(value){return (String(value||"").match(/\d+/g)||[]).map(Number)}
+function agentRecord(row){
+ const d=decision(row);
+ return {event_id:row["事件ID"],decision:d==="未识别"?"待核":d,
+  category_l1:category(row)==="一级归因待核"?null:category(row)||null,category_l2:category(row,2)||null,category_l3:category(row,3)||null,
+  classification_status:d!=="负反馈"?"不适用":category(row)==="一级归因待核"?"待核":reviewed(row)?"已校对":"待核",
+  business_topic:row["业务主题"]||null,source_rows:lines(row["负反馈证据行号"]||row["外部消息原表行号"]),context_rows:lines(row["相关回复候选行号"]),
+  evidence:row["外部证据摘要"]||null,cause_evidence:row["判断依据"]||null,resolution:row["处理结果"]||"未确认",review_note:row["校对说明"]||row["人工修订"]||null};
+}
+function download(body,name,mime){
+ const url=URL.createObjectURL(new Blob([body],{type:mime}));
+ const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function stateStyle(d){return d==="负反馈"?"negative":d==="待核"?"pending":d==="非负反馈"?"done":"none"}
+function stats(){
+ const total=source.rows.length, neg=source.rows.filter(r=>decision(r)==="负反馈"), count=source.rows.filter(reviewed).length;
+ const buckets={};
+ for(const k of CATEGORIES)buckets[k]=0;
+ for(const r of neg){const k=category(r);buckets[Object.hasOwn(buckets,k)?k:"一级归因待核"]++}
+ return {total,neg:neg.length,count,buckets};
+}
+function renderTop(){
+ const days=source.rows.map(dateOf).filter(Boolean).sort();
+ const period=days.length ? (days[0]===days.at(-1)?days[0]:days[0]+" 至 "+days.at(-1)) : "未提供有效日期";
+ text("dataset",source.demo?"示例供试用，导入事件明细后显示你的数据":source.name+" · "+period);
+ text("mode",source.demo?"演示数据":"本地数据");$("mode").className="pill "+(source.demo?"demo":"done");
+}
+function renderStats(){
+ const {total,neg,count,buckets}=stats();
+ $("metrics").replaceChildren(...[
+  ["对话事件",num(total),"一个问题或事件计一次","▤"],
+  ["负反馈事件",num(neg),"按当前判定汇总","!"],
+  ["负反馈占比",total?(neg/total*100).toFixed(2)+"%":"—","负反馈事件 ÷ 对话事件","%"],
+  ["已校对",num(count),"待校对 "+num(total-count)+" 条","✓"]
+ ].map(([label,value,help,symbol],i)=>{
+  const box=el("section","","metric"+(i===2?" rate":""));const head=el("div","","metric-head");
+  const icon=el("span",symbol);icon.setAttribute("aria-hidden","true");head.append(el("span",label),icon);
+  box.append(head,el("strong",value),el("small",help));return box;
+ }));
+ const max=Math.max(1,...Object.values(buckets));
+ $("mix").replaceChildren(...Object.entries(buckets).map(([name,count])=>{
+  const row=el("div","","mix-row");const track=el("div","","track");const meter=el("i");meter.style.width=count/max*100+"%";track.append(meter);
+  row.append(el("span",name==="一级归因待核"?"归因待核":name),track,el("b",num(count)));return row;
+ }));
+ renderTrend();
+}
+function renderTrend(){
+ const dayCounts=new Map();
+ for(const r of source.rows){const day=dateOf(r);if(!day)continue;const v=dayCounts.get(day)||[0,0];v[0]++;v[1]+=decision(r)==="负反馈"?1:0;dayCounts.set(day,v)}
+ const days=[...dayCounts.keys()].sort();
+ if(!days.length){$("trend").replaceChildren(el("p","当前数据没有可绘图的事件日期。","empty"));return}
+ const first=Date.parse(days[0]+"T00:00:00Z"),last=Date.parse(days.at(-1)+"T00:00:00Z");
+ const span=Math.round((last-first)/86400000)+1;
+ const period=span<=8?1:span<=56?7:Math.ceil(span/8);
+ const groups=Array.from({length:Math.ceil(span/period)},(_,i)=>({day:new Date(first+i*period*86400000).toISOString().slice(5,10),total:0,neg:0}));
+ for(const [day,[total,neg]] of dayCounts){const i=Math.floor((Date.parse(day+"T00:00:00Z")-first)/86400000/period);groups[i].total+=total;groups[i].neg+=neg}
+ const maximum=Math.max(...groups.map(g=>g.total),1), step=Math.max(1,Math.ceil(maximum/4)), max=step*4;
+ const plot=el("div","","plot"),axis=el("div","","axis"),body=el("div","","plot-inner"),bars=el("div","","bars"),labels=el("div","","xaxis");
+ bars.style.gridTemplateColumns=labels.style.gridTemplateColumns="repeat("+groups.length+", minmax(0,1fr))";
+ for(let i=4;i>=0;i--)axis.append(el("span",num(step*i)));
+ for(const g of groups){const pair=el("div","","group");
+  pair.title=g.day+" 起"+period+"日：事件 "+num(g.total)+"，负反馈 "+num(g.neg);
+  pair.setAttribute("aria-label",pair.title);
+  for(const [count,cls] of [[g.total,"vbar"],[g.neg,"vbar neg"]]){const b=el("div","",cls);b.style.height=count/max*100+"%";pair.append(b)}
+  bars.append(pair);labels.append(el("span",g.day));
+ }
+ body.append(bars,labels);plot.append(axis,body);$("trend").replaceChildren(plot);
+}
+function filterRows(){
+ const query=$("query").value.trim().toLocaleLowerCase(),d=$("decision-filter").value,c=$("class-filter").value,review=$("review-filter").value;
+ return source.rows.filter(r=>{
+  if(d&&decision(r)!==d||c&&category(r)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
+  if(!query)return true;
+  const qFields=["事件ID","会话代号","业务主题","外部证据摘要","关键词或证据","外部消息原表行号","负反馈证据行号","相关回复候选行号","判断依据","校对说明","人工修订"];
+  return [...qFields.map(k=>r[k]),category(r),category(r,2),category(r,3)].join(" ").toLocaleLowerCase().includes(query);
+ });
+}
+function renderQueue(){
+ filtered=filterRows();const size=view==="overview"?6:16;
+ const pages=Math.max(1,Math.ceil(filtered.length/size));
+ page=Math.max(1,Math.min(page,pages));
+ const rows=filtered.slice((page-1)*size,page*size);
+ const result=rows.map(r=>{
+  const tr=el("tr"),id=el("td"),summary=el("td"),state=el("td"),cls=el("td",category(r)||"—"),review=el("td");
+  const b=el("button",r["事件ID"],"event-button");b.type="button";b.addEventListener("click",()=>openDetail(r));id.append(b,el("span",dateOf(r)||"日期未知","subtext"));
+  const phrase=r["外部证据摘要"]||r["判断依据"]||r["业务主题"]||"无摘要";
+  const excerpt=el("span",phrase,"summary-text");excerpt.title=phrase;
+  summary.append(excerpt,el("span",r["业务主题"]||"未分类","subtext"));
+  const d=decision(r);state.append(pill(d,stateStyle(d)));review.append(pill(reviewed(r)?"已校对":"待校对",reviewed(r)?"done":"none"));
+  tr.append(id,summary,state,cls,review);return tr;
+ });
+ if(!rows.length){const tr=el("tr"),td=el("td","没有匹配的事件。请选择其他筛选条件。","empty");td.colSpan=5;tr.append(td);result.push(tr)}
+ $("events").replaceChildren(...result);text("result-count",num(filtered.length)+" 条事件");
+ text("page-count",page+" / "+pages);$("prev").disabled=page===1;$("next").disabled=page===pages;
+}
+function setView(next){
+ view=next;page=1;
+ for(const b of document.querySelectorAll("[data-view]"))b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
+ text("crumb","/ "+names[view][0]);text("title",names[view][1]);
+ $("dashboard").hidden=view!=="overview";$("queue").hidden=view==="rules";$("rules").hidden=view!=="rules";$("to-reviews").hidden=view!=="overview";
+ renderAll();window.scrollTo(0,0);
+}
+function renderAll(){renderTop();if(view==="overview")renderStats();renderQueue()}
+function renderRules(){
+ const method=el("article","","panel");method.append(el("h2","事件判定顺序"));
+ const methodList=el("ol");
+ for(const t of ["找到用户的具体业务诉求或实际问题。寒暄、附件占位和孤立呼叫不单独计算事件。","结合站点、订单、设备或明确引用，把同一事项的补充、追问和处理结果合并。明确不同业务对象时拆开。","有实际受阻、结果异常、需补救的操作差错或具体服务落差，判负反馈。正常咨询和常规代办判非负反馈。证据不足则待核。","先记录现象，再核对归因。第三方名称或用户提到 BUG 需要其他证据支持。"])methodList.append(el("li",t));
+ method.append(methodList);
+ const keywords=el("article","","panel");keywords.append(el("h2","关键词与语义"));
+ for(const t of ["阻塞：开不了、卡住、黑屏、未消单、无法交班。","延迟：一直开票中、到现在还没、催了几次。","差异：对不上、未到账、没优惠、不一致、没出二维码。","弱信号：有人吗、怎么回事、帮忙看下。回看关联证据再判定。","「关闭自动打印」是设置请求。「昨天不出票，今天好了」含实际历史异常。"])keywords.append(el("p",t));
+ const classes=el("article","","panel");classes.append(el("h2","三级分类参考"));
+ for(const [k,v] of Object.entries(taxonomy)){
+  const block=el("details");block.append(el("summary",k));
+  if(!Object.keys(v).length)block.append(el("p","负反馈事实已成立，现有证据不足以归入五个一级类时使用。"));
+  for(const [l2,leaves] of Object.entries(v))block.append(el("p",l2+" · "+leaves.join("、")));
+  classes.append(block);
+ }
+ $("rules").replaceChildren(method,keywords,classes);
+}
+function renderChoices(){
+ const cls=$("review-l1").value, second=$("review-l2").value, allowed=$("review-decision").value==="负反馈";
+ const groups=Object.hasOwn(taxonomy,cls)?taxonomy[cls]:{};
+ const added=source.rows.filter(r=>cls&&category(r)===cls);
+ const secondList=[...new Set([...Object.keys(groups),...added.map(r=>category(r,2)).filter(Boolean)])];
+ const leafList=[...new Set([...(Object.hasOwn(groups,second)?groups[second]:[]),...added.filter(r=>category(r,2)===second).map(r=>category(r,3)).filter(Boolean)])];
+ $("l2-options").replaceChildren(...secondList.map(k=>option(k)));
+ $("l3-options").replaceChildren(...leafList.map(k=>option(k)));
+ $("review-l1").disabled=!allowed;$("review-l2").disabled=$("review-l3").disabled=!allowed||cls==="一级归因待核"||!cls;
+}
+function openDetail(row){
+ active=row;text("detail-title",row["事件ID"]);text("detail-meta",[row["首条时间"],row["聊天类型"],row["会话代号"]].filter(Boolean).join(" · "));
+ $("detail-tags").replaceChildren(pill(decision(row),stateStyle(decision(row))),pill(reviewed(row)?"已校对":"待校对",reviewed(row)?"done":"none"));
+ text("detail-text",row["外部证据摘要"]||"该事件没有可读摘要。");
+ const refs=Object.entries({"业务主题":row["业务主题"],"外部消息原表行号":row["外部消息原表行号"],"负反馈证据行号":row["负反馈证据行号"],"回复候选行号":row["相关回复候选行号"],"关键词或证据":row["关键词或证据"],"处理结果":row["处理结果"],"导入时分类":[row["一级分类"],row["二级分类"],row["三级分类"]].filter(Boolean).join(" / ")});
+ $("refs").replaceChildren(...refs.flatMap(([k,v])=>[el("dt",k),el("dd",v||"—")]));
+ text("detail-reason",row["判断依据"]||"");text("review-error","");
+ $("review-decision").value=decision(row)==="未识别"?"":decision(row);
+ const current=category(row);$("review-l1").replaceChildren(option("","请选择"),...[...new Set([...CATEGORIES,...(current?[current]:[])])].map(k=>option(k)));
+ $("review-l1").value=current;$("review-l2").value=category(row,2);$("review-l3").value=category(row,3);$("review-note").value=row["校对说明"]||row["人工修订"]||"";
+ renderChoices();$("detail").showModal();
+}
+$("review-decision").addEventListener("change",renderChoices);
+$("review-l1").addEventListener("change",()=>{$("review-l2").value="";$("review-l3").value="";renderChoices()});
+$("review-l2").addEventListener("change",()=>{$("review-l3").value="";renderChoices()});
+$("review-form").addEventListener("submit",async e=>{
+ e.preventDefault();const row=active;if(!row)return;
+ const d=$("review-decision").value;
+ if(!d){text("review-error","请选择事件判定。");return}
+ const l1=d==="负反馈"?$("review-l1").value:"", l2=l1&&l1!=="一级归因待核"?$("review-l2").value.trim():"", l3=l1&&l1!=="一级归因待核"?$("review-l3").value.trim():"";
+ if(d==="负反馈"&&!l1){text("review-error","请选择一级分类，证据不足可选「一级归因待核」。");return}
+ if(l1&&l1!=="一级归因待核"&&(!l2||!l3)){text("review-error","请补充二级和三级分类，或将一级设为归因待核。");return}
+ const snapshot={...source,rows:source.rows.map(r=>r===row?{...row,"最终判定":d,"校对一级":l1,"校对二级":l2,"校对三级":l3,"工作台校对状态":"已校对","校对时间":new Date().toISOString(),"校对说明":$("review-note").value.trim()}:r)};
+ const button=e.submitter;button.disabled=true;let durable=false;
+ try{if(!source.demo){await persist(snapshot);savedReal=snapshot;durable=true}}
+ catch{savedReal=snapshot}
+ finally{button.disabled=false}
+ source=snapshot;$("detail").close();renderAll();toast(durable?"已保存到当前浏览器":source.demo?"已更新演示事件":"已保留在本页，请导出 CSV 保存");
+});
+for(const b of document.querySelectorAll("[data-view]"))b.addEventListener("click",()=>setView(b.dataset.view));
+for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>b.closest("dialog").close());
+$("to-reviews").addEventListener("click",()=>setView("reviews"));
+for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).addEventListener(id==="query"?"input":"change",()=>{page=1;renderQueue()});
+$("class-filter").append(...CATEGORIES.map(k=>option(k)));
+$("prev").addEventListener("click",()=>{page--;renderQueue()});
+$("next").addEventListener("click",()=>{page++;renderQueue()});
+function switchDataset(next){
+ source=next;
+ for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).value="";
+ setView("overview");
+}
+$("open-import").addEventListener("click",()=>{
+ $("import-form").reset();text("import-error","");
+ text("import-note",savedReal?"导入会替换当前工作台批次。需要保留旧批次时，请先导出。":"文件在当前浏览器中解析和保存。");
+ text("show-demo",source.demo&&savedReal?"返回本地数据":"浏览演示");
+ $("show-demo").hidden=source.demo&&!savedReal;
+ $("import-dialog").showModal();
+});
+$("show-demo").addEventListener("click",()=>{
+ if(source.demo&&savedReal)switchDataset(savedReal);else switchDataset(demo);
+ $("import-dialog").close()
+});
+$("import-form").addEventListener("submit",async e=>{
+ e.preventDefault();text("import-error","");
+ const f=$("import-file").files[0];if(!f)return;
+ if(f.size>45*1024*1024){text("import-error","文件超过 45 MB，请按批次拆分后导入。");return}
+ e.submitter.disabled=true;
+ try{
+  const bytes=await f.arrayBuffer();
+  let raw=new TextDecoder("utf-8").decode(bytes);
+  if(!raw.split(/\r?\n/,1)[0].includes("事件ID"))raw=new TextDecoder("gb18030").decode(bytes);
+  const next=parseDataset(raw,f.name);let durable=false;
+  try{await persist(next);durable=true}catch{}
+  savedReal=next;switchDataset(next);$("import-dialog").close();
+  toast("已导入 "+num(next.rows.length)+" 条事件"+(durable?"":"，请导出 CSV 保留本次校对"));
+ }catch(err){text("import-error",err.message||"导入失败，请检查文件格式。")}
+ finally{e.submitter.disabled=false}
+});
+$("open-export").addEventListener("click",()=>{
+ filtered=filterRows();
+ text("export-note","当前批次 "+num(source.rows.length)+" 条，筛选结果 "+num(filtered.length)+" 条。Agent JSON 导出当前筛选范围。");
+ $("export-filtered").disabled=$("export-json").disabled=!filtered.length;
+ $("export-dialog").showModal();
+});
+function exportCSV(rows,kind){
+ const hdr=[...new Set([...source.headers,...reviewColumns])];
+ download(csvString(hdr,rows),(source.demo?"演示-":"")+"负反馈校对-"+kind+".csv","text/csv;charset=utf-8");$("export-dialog").close()
+}
+$("export-all").addEventListener("click",()=>exportCSV(source.rows,"全部"));
+$("export-filtered").addEventListener("click",()=>exportCSV(filtered,"筛选"));
+$("export-json").addEventListener("click",()=>{
+ download(JSON.stringify(filtered.map(agentRecord),null,2),(source.demo?"演示-":"")+"负反馈事件-Agent.json","application/json");$("export-dialog").close()
+});
+renderRules();renderAll();
+(async()=>{try{database=await openStore();savedReal=await restore();if(savedReal&&source===demo&&savedReal.rows?.length)switchDataset(savedReal)}catch{database=null}})();
+</script>
+</body>
+</html>
