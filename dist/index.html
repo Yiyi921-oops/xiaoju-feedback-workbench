@@ -17,24 +17,46 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 @media(max-width:1100px){.layout{grid-template-columns:184px minmax(0,1fr)}.sidebar{padding-inline:12px}.summary-text{max-width:220px}.metric{padding-inline:12px}.mix-row{grid-template-columns:77px minmax(0,1fr) 32px;gap:6px}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:12px 15px;align-items:center;flex-direction:row;justify-content:space-between;gap:8px}.brand{padding:0}.brand small,.side-foot,.nav-symbol{display:none}.brand b{font-size:14px}.mark{width:31px;height:31px;font-size:16px}.nav{display:flex;gap:3px}.nav button{padding:6px 8px;white-space:nowrap;font-size:13px}main{padding-top:13px}}
 @media(max-width:630px){main{padding-inline:12px}.mast{align-items:flex-start;flex-direction:column;padding-bottom:12px}.hero{margin-top:18px;align-items:flex-start}.hero h1{font-size:25px}.metrics,.charts{grid-template-columns:1fr 1fr;gap:9px}.charts,.rules-grid{grid-template-columns:1fr}.metric strong{font-size:25px}.metric-head span:last-child{display:none}.summary-text{max-width:203px}.filters .field.search{flex-basis:100%}.panel{padding-inline:12px}.queue{padding:0}.panel-head .legend{justify-content:flex-end}.sidebar{padding-inline:8px}.brand{gap:5px}.nav button{padding:6px}.pager{padding-inline:10px;font-size:13px}}
+ 
+.scope-bar{margin:0 0 16px;padding:11px 13px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.scope-bar label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.scope-bar input{max-width:153px}
+.scope-bar .field,.scope-bar .btn,.trend-control .field{min-height:34px;padding-block:4px}
+.trend-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.trend-control select{font-size:13px}
+.ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:0 0 17px}.rank-list{display:grid;gap:0;margin-top:5px}.rank-row{display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid #edf0f6;padding:6px 0;font-size:14px}.rank-row:last-child{border-bottom:0}.rank-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-row b{font-variant-numeric:tabular-nums}.view-space{display:grid;gap:14px}
+.context-list{display:grid;gap:7px;list-style:none;padding:0;margin:0 0 12px}.context-list h4{margin:0}.context-list li{border-left:3px solid #8daeff;background:#f3f7ff;padding:8px 10px;border-radius:7px;font-size:14px;overflow-wrap:anywhere}.context-list li.context-internal{border-color:#a0b0c6;background:#f2f5f7}.context-list .subtext{white-space:normal;margin:0 0 3px}
+.batch-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.batch-metrics div{border:1px solid var(--line);background:#f5f8ff;border-radius:10px;padding:9px 10px}.batch-metrics strong,.batch-metrics span{display:block}.batch-metrics strong{font-size:21px}.batch-metrics span{font-size:13px;color:var(--muted)}.batch-label{display:block;margin:8px 0 2px;font-size:14px;font-weight:700}.group-banner{background:#edf3ff;color:#1946b6;border-radius:8px;padding:5px 8px;display:flex;align-items:center;gap:8px;font-size:14px}
+@media(max-width:850px){.sidebar{flex-wrap:wrap;justify-content:flex-start;gap:8px}.nav{overflow:auto;max-width:100%}.ranks{gap:8px}}
+@media(max-width:630px){.ranks,.batch-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ranks .panel:last-child{grid-column:1/-1}.scope-bar label{flex-basis:46%}.scope-bar input{max-width:125px}.scope-bar{gap:7px}}
 </style>
 </head>
 <body>
 <div class="layout">
 <aside class="sidebar"><div class="brand"><div class="mark" aria-hidden="true">桔</div><div><b>小桔 SaaS</b><small>运营工作台</small></div></div>
-<nav class="nav" aria-label="工作台导航"><button data-view="overview" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>概览</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件校对</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
+<nav class="nav" aria-label="工作台导航"><button data-view="overview" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>概览</button><button data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span>群聚合</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件校对</button><button data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span>导入与分析</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
 <div class="side-foot">数据存储在本机浏览器<small>负反馈判断规范 V2.0</small></div></aside>
 <main>
-<header class="mast"><div class="breadcrumb">负反馈工作台 <b id="crumb">/ 概览</b></div><div class="actions"><button class="btn" id="open-export" type="button">导出结果</button><button class="btn primary" id="open-import" type="button">导入事件 CSV</button></div></header>
+<header class="mast"><div class="breadcrumb">负反馈工作台 <b id="crumb">/ 概览</b></div><div class="actions"><button class="btn" id="open-export" type="button">导出结果</button><button class="btn primary" id="open-import" type="button">导入数据</button></div></header>
 <section class="hero"><div><h1 id="title">负反馈概览</h1><p id="dataset"></p></div><span class="pill demo" id="mode">演示数据</span></section>
-<section id="dashboard" aria-label="事件统计">
+<div class="scope-bar" id="scope-bar">
+<label>开始 <input class="field" id="from-filter" type="date" aria-label="开始日期"></label>
+<label>结束 <input class="field" id="to-filter" type="date" aria-label="结束日期"></label>
+<label>类型 <select class="field" id="type-filter" aria-label="聊天类型"><option value="">全部类型</option><option>群聊</option><option>外部单聊</option></select></label>
+<button id="clear-scope" type="button" class="btn">清除范围</button>
+</div><section id="dashboard" aria-label="事件统计">
 <div class="metrics" id="metrics"></div>
 <div class="charts">
-<section class="panel"><div class="panel-head"><h2>事件趋势</h2><div class="legend"><span>全部事件</span><span>负反馈</span></div></div><div id="trend" class="trend"></div></section>
+<section class="panel"><div class="panel-head"><h2>事件趋势</h2><div class="trend-control"><div class="legend"><span>全部事件</span><span>负反馈</span></div><select id="trend-period" class="field" aria-label="趋势粒度"><option value="auto">自动粒度</option><option value="day">按天</option><option value="week">按周</option><option value="month">按月</option></select></div></div><div id="trend" class="trend"></div></section>
 <section class="panel"><div class="panel-head"><h2>一级分类分布</h2><span class="muted">负反馈事件</span></div><div id="mix" class="mix"></div></section>
-</div></section>
+</div><div class="ranks"><section class="panel" id="rank-topic"></section><section class="panel" id="rank-l2"></section><section class="panel" id="rank-l3"></section></div></section>
+<section class="view-space" id="groups" hidden><section class="panel queue"><div class="panel-head"><div><h2>群聊负反馈排行</h2><span class="muted">选择群聊，查看该群的事件明细</span></div></div>
+<div class="filters"><input class="field search" id="group-query" type="search" placeholder="搜索群名称或会话代号" aria-label="搜索群聊"></div>
+<div class="table-scroll"><table><thead><tr><th>群聊</th><th>对话事件</th><th>负反馈</th><th>负反馈占比</th><th>高频反馈</th><th>待校对</th></tr></thead><tbody id="groups-body"></tbody></table></div>
+<div class="pager"><span id="group-count"></span><div class="actions"><button id="group-prev" class="btn" type="button">上一页</button><span id="group-page"></span><button id="group-next" class="btn" type="button">下一页</button></div></div>
+</section></section>
+<section class="view-space" id="imports" hidden><section class="panel"><div class="panel-head"><div><h2>导入原始聊天或事件明细</h2><p class="muted">原始聊天将先去重、归并事件，再按负反馈规则初筛。事件明细可直接进入校对。</p></div><button type="button" class="btn primary" id="imports-upload">选择文件</button></div></section><section class="panel" id="batch-summary"></section>
+<section class="panel queue"><div class="panel-head"><div><h2>本地导入批次</h2><p class="muted">切换批次可继续之前的校对</p></div></div><div class="table-scroll"><table><thead><tr><th>文件</th><th>来源</th><th>事件</th><th>负反馈</th><th>已校对</th><th>操作</th></tr></thead><tbody id="batches-body"></tbody></table></div></section></section>
 <section class="panel queue" id="queue"><div class="panel-head"><div><h2>事件校对</h2><span class="muted">打开事件可核对证据并修订分类</span></div><button class="btn subtle" id="to-reviews" type="button">查看全部</button></div>
-<div class="filters" id="filters">
+<div class="filters" id="filters"><div class="group-banner" id="group-banner" hidden><span id="group-label"></span><button type="button" class="btn" id="clear-group">清除群筛选</button></div>
 <input class="field search" id="query" type="search" placeholder="搜索事件 ID、摘要、关键词或原表行号" aria-label="搜索事件">
 <select class="field" id="decision-filter" aria-label="筛选判定"><option value="">全部判定</option><option>负反馈</option><option>非负反馈</option><option>待核</option><option>未识别</option></select>
 <select class="field" id="class-filter" aria-label="筛选一级分类"><option value="">全部一级分类</option></select>
@@ -46,10 +68,10 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <section id="rules" class="rules-grid" hidden></section>
 </main></div>
 
-<dialog class="modal" id="import-dialog"><form id="import-form"><div class="panel-head"><h2>导入事件明细</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p>选择含「事件ID」「负反馈初判」的校对明细 CSV，或重新导入本工作台导出的 CSV 继续校对。</p><input id="import-file" type="file" accept=".csv,text/csv" aria-label="选择事件 CSV" required><p id="import-note"></p><div id="import-error" class="notice" role="alert"></div><div class="actions"><button class="btn primary" type="submit">确认导入</button><button class="btn" type="button" id="show-demo">浏览演示</button></div></form></dialog>
+<dialog class="modal" id="import-dialog"><form id="import-form"><div class="panel-head"><h2>导入与分析</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p>支持 Excel（.xlsx）和 CSV。原始聊天需有发送人、接收者、聊天类型、消息内容和消息时间。支持直接导入已有事件明细。</p><input id="import-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="选择聊天或事件文件" required><label class="batch-label" for="analysis-window">原始聊天归并窗口</label><select class="field" id="analysis-window"><option value="60">60 分钟</option><option value="90" selected>90 分钟</option><option value="120">120 分钟</option></select><p id="import-note"></p><div id="import-error" class="notice" role="alert"></div><div class="actions"><button class="btn primary" type="submit">导入并处理</button><button class="btn" type="button" id="show-demo">浏览演示</button></div></form></dialog>
 <dialog class="modal" id="export-dialog"><div class="panel-head"><h2>导出结果</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p id="export-note"></p><div class="actions"><button class="btn primary" id="export-all" type="button">全部事件 CSV</button><button class="btn" id="export-filtered" type="button">当前筛选 CSV</button><button class="btn" id="export-json" type="button">Agent JSON</button></div></dialog>
 <dialog id="detail" aria-labelledby="detail-title"><form id="review-form"><header class="drawer-head"><div><div class="muted" id="detail-meta"></div><h2 id="detail-title">事件校对</h2></div><button type="button" class="btn close" data-close aria-label="关闭">×</button></header>
-<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line">校对结论</h3>
+<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><ul class="context-list" id="context-list" hidden aria-label="关联聊天时间线"></ul><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line">校对结论</h3>
 <div class="edit-grid"><label>事件判定<select class="field" id="review-decision"><option value="">请选择</option><option>负反馈</option><option>非负反馈</option><option>待核</option></select></label><label>一级分类<select class="field" id="review-l1"></select></label><label>二级分类<input class="field" id="review-l2" list="l2-options" maxlength="70" autocomplete="off"></label><label>三级分类<input class="field" id="review-l3" list="l3-options" maxlength="100" autocomplete="off"></label><datalist id="l2-options"></datalist><datalist id="l3-options"></datalist><label class="wide">修订说明<textarea class="field" id="review-note" rows="3" maxlength="1500" placeholder="记录改类依据、需合并的事件 ID 或拆分说明"></textarea></label></div><div class="notice" id="review-error" role="alert"></div></div>
 <footer class="drawer-footer"><button class="btn" type="button" data-close>关闭</button><button class="btn primary" type="submit">保存校对</button></footer></form></dialog>
 <div id="toast" class="toast" hidden role="status"></div>
@@ -84,7 +106,7 @@ const demoRows=[
  ["07","账户","未识别","","","","店长询问员工账户开通流程。",""]
 ];
 const demo={name:"内置示例",demo:true,headers:columns,rows:demoRows.map((a,i)=>({
- "事件ID":"DEMO-"+String(i+1).padStart(3,"0"),"首条时间":"2026-11-"+a[0]+" 09:30:00","业务主题":a[1],"负反馈初判":a[2],"一级分类":a[3],"二级分类":a[4],"三级分类":a[5],"外部证据摘要":a[6],"关键词或证据":a[7],"判断依据":"虚构校对示例","校对状态":"待逐条校对"
+ "事件ID":"DEMO-"+String(i+1).padStart(3,"0"),"首条时间":"2026-11-"+a[0]+" 09:30:00","聊天类型":i%5===0?"外部单聊":"群聊","会话代号":"DEMO-C"+(i%3+1),"会话名称":i%5===0?"外部单聊":["示例·东区服务群","示例·西区服务群","示例·北区服务群"][i%3],"业务主题":a[1],"负反馈初判":a[2],"一级分类":a[3],"二级分类":a[4],"三级分类":a[5],"外部证据摘要":a[6],"关键词或证据":a[7],"判断依据":"虚构校对示例","校对状态":"待逐条校对"
 }))};
 const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString("zh-CN");
@@ -116,14 +138,7 @@ function restore(){return new Promise((resolve,reject)=>{
   const req=database.transaction("workbench").objectStore("workbench").get("current");
   req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
 })}
-function persist(data){
- if(!database)return Promise.reject(Error("浏览器本地存储不可用"));
- return new Promise((resolve,reject)=>{
-  const tx=database.transaction("workbench","readwrite");
-  tx.objectStore("workbench").put(data,"current");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("保存中断"));
- });
-}
-function parseCSV(data){
+function parseCSV(data,preserveBlank=false){
  const rows=[];let row=[],value="",quoted=false,closed=false;
  for(let i=data.charCodeAt(0)===0xfeff?1:0;i<data.length;i++){
   const c=data[i];
@@ -131,7 +146,7 @@ function parseCSV(data){
   if(c==='"'&&value===""&&!closed){quoted=true;continue}
   if(c===","||c==="\n"||c==="\r"){
    row.push(value);value="";closed=false;
-   if(c!==","){if(c==="\r"&&data[i+1]==="\n")i++;if(row.some(v=>v!==""))rows.push(row);row=[]}
+   if(c!==","){if(c==="\r"&&data[i+1]==="\n")i++;if(preserveBlank||row.some(v=>v!==""))rows.push(row);row=[]}
    continue;
   }
   if(closed)throw Error("CSV 引号结束后有多余字符。");
@@ -167,7 +182,7 @@ function agentRecord(row){
  const d=decision(row);
  return {event_id:row["事件ID"],decision:d==="未识别"?"待核":d,
   category_l1:category(row)==="一级归因待核"?null:category(row)||null,category_l2:category(row,2)||null,category_l3:category(row,3)||null,
-  classification_status:d!=="负反馈"?"不适用":category(row)==="一级归因待核"?"待核":reviewed(row)?"已校对":"待核",
+  classification_status:d!=="负反馈"?"不适用":category(row)==="一级归因待核"?"待核":row["初筛等级"]==="有明确证据"&&!reviewed(row)?"有明确证据":"待核",
   business_topic:row["业务主题"]||null,source_rows:lines(row["负反馈证据行号"]||row["外部消息原表行号"]),context_rows:lines(row["相关回复候选行号"]),
   evidence:row["外部证据摘要"]||null,cause_evidence:row["判断依据"]||null,resolution:row["处理结果"]||"未确认",review_note:row["校对说明"]||row["人工修订"]||null};
 }
@@ -177,7 +192,7 @@ function download(body,name,mime){
 }
 function stateStyle(d){return d==="负反馈"?"negative":d==="待核"?"pending":d==="非负反馈"?"done":"none"}
 function stats(){
- const total=source.rows.length, neg=source.rows.filter(r=>decision(r)==="负反馈"), count=source.rows.filter(reviewed).length;
+ const rows=source.rows.filter(inScope), total=rows.length, neg=rows.filter(r=>decision(r)==="负反馈"), count=rows.filter(reviewed).length;
  const buckets={};
  for(const k of CATEGORIES)buckets[k]=0;
  for(const r of neg){const k=category(r);buckets[Object.hasOwn(buckets,k)?k:"一级归因待核"]++}
@@ -206,33 +221,47 @@ function renderStats(){
   const row=el("div","","mix-row");const track=el("div","","track");const meter=el("i");meter.style.width=count/max*100+"%";track.append(meter);
   row.append(el("span",name==="一级归因待核"?"归因待核":name),track,el("b",num(count)));return row;
  }));
- renderTrend();
+ renderTrend();renderRankings(source.rows.filter(inScope));
 }
 function renderTrend(){
  const dayCounts=new Map();
- for(const r of source.rows){const day=dateOf(r);if(!day)continue;const v=dayCounts.get(day)||[0,0];v[0]++;v[1]+=decision(r)==="负反馈"?1:0;dayCounts.set(day,v)}
- const days=[...dayCounts.keys()].sort();
- if(!days.length){$("trend").replaceChildren(el("p","当前数据没有可绘图的事件日期。","empty"));return}
- const first=Date.parse(days[0]+"T00:00:00Z"),last=Date.parse(days.at(-1)+"T00:00:00Z");
- const span=Math.round((last-first)/86400000)+1;
- const period=span<=8?1:span<=56?7:Math.ceil(span/8);
- const groups=Array.from({length:Math.ceil(span/period)},(_,i)=>({day:new Date(first+i*period*86400000).toISOString().slice(5,10),total:0,neg:0}));
- for(const [day,[total,neg]] of dayCounts){const i=Math.floor((Date.parse(day+"T00:00:00Z")-first)/86400000/period);groups[i].total+=total;groups[i].neg+=neg}
- const maximum=Math.max(...groups.map(g=>g.total),1), step=Math.max(1,Math.ceil(maximum/4)), max=step*4;
+ for(const r of source.rows){if(!inScope(r))continue;const day=dateOf(r);if(!day)continue;const v=dayCounts.get(day)||[0,0];v[0]++;v[1]+=decision(r)==="负反馈"?1:0;dayCounts.set(day,v)}
+ const days=[...dayCounts.keys()].sort(), root=$("trend");
+ if(!days.length){root.replaceChildren(el("p","当前范围没有可绘图的事件日期。","empty"));return}
+ const first=Date.parse(days[0]+"T00:00:00Z"),last=Date.parse(days.at(-1)+"T00:00:00Z"),span=Math.round((last-first)/86400000)+1;
+ const chosen=$("trend-period").value, period=chosen==="auto"?(span<=12?"day":span<=84?"week":"month"):chosen;
+ const groups=[];
+ if(period==="month"){
+  const cursor=new Date(first);cursor.setUTCDate(1);
+  while(cursor<=last&&groups.length<500){const start=cursor.toISOString().slice(0,10);cursor.setUTCMonth(cursor.getUTCMonth()+1);groups.push({start,end:cursor.toISOString().slice(0,10),label:start.slice(0,7),total:0,neg:0})}
+ }else{
+  const start=new Date(first);
+  if(period==="week")start.setUTCDate(start.getUTCDate()-((start.getUTCDay()+6)%7));
+  const increment=period==="week"?7:1;
+  for(let i=start.valueOf();i<=last&&groups.length<500;i+=increment*86400000){
+   const a=new Date(i).toISOString().slice(0,10), b=new Date(i+increment*86400000).toISOString().slice(0,10);
+   groups.push({start:a,end:b,label:a.slice(5),total:0,neg:0});
+  }
+ }
+ if(days.at(-1)>=groups.at(-1).end){root.replaceChildren(el("p","所选粒度超过 500 个周期。请缩小日期范围或选择更长周期。","empty"));return}
+ let i=0;
+ for(const day of days){while(day>=groups[i].end)i++;const [total,neg]=dayCounts.get(day);groups[i].total+=total;groups[i].neg+=neg}
+ const maximum=Math.max(...groups.map(g=>g.total),1),step=Math.max(1,Math.ceil(maximum/4)),max=step*4;
  const plot=el("div","","plot"),axis=el("div","","axis"),body=el("div","","plot-inner"),bars=el("div","","bars"),labels=el("div","","xaxis");
  bars.style.gridTemplateColumns=labels.style.gridTemplateColumns="repeat("+groups.length+", minmax(0,1fr))";
- for(let i=4;i>=0;i--)axis.append(el("span",num(step*i)));
- for(const g of groups){const pair=el("div","","group");
-  pair.title=g.day+" 起"+period+"日：事件 "+num(g.total)+"，负反馈 "+num(g.neg);
-  pair.setAttribute("aria-label",pair.title);
+ const desired=period==="month"?6:9;
+ for(let j=4;j>=0;j--)axis.append(el("span",num(step*j)));
+ for(const [j,g] of groups.entries()){
+  const pair=el("div","","group");pair.title=g.label+"：事件 "+num(g.total)+"，负反馈 "+num(g.neg);pair.setAttribute("aria-label",pair.title);
   for(const [count,cls] of [[g.total,"vbar"],[g.neg,"vbar neg"]]){const b=el("div","",cls);b.style.height=count/max*100+"%";pair.append(b)}
-  bars.append(pair);labels.append(el("span",g.day));
+  bars.append(pair);labels.append(el("span",j%Math.ceil(groups.length/desired)===0?g.label:""));
  }
- body.append(bars,labels);plot.append(axis,body);$("trend").replaceChildren(plot);
+ body.append(bars,labels);plot.append(axis,body);root.replaceChildren(plot);
 }
 function filterRows(){
  const query=$("query").value.trim().toLocaleLowerCase(),d=$("decision-filter").value,c=$("class-filter").value,review=$("review-filter").value;
  return source.rows.filter(r=>{
+  if(!inScope(r)||scope.group&&r["会话代号"]!==scope.group)return false;
   if(d&&decision(r)!==d||c&&category(r)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
   if(!query)return true;
   const qFields=["事件ID","会话代号","业务主题","外部证据摘要","关键词或证据","外部消息原表行号","负反馈证据行号","相关回复候选行号","判断依据","校对说明","人工修订"];
@@ -240,6 +269,9 @@ function filterRows(){
  });
 }
 function renderQueue(){
+ const group=source.rows.find(r=>scope.group&&r["会话代号"]===scope.group);
+ $("group-banner").hidden=!scope.group;
+ text("group-label",scope.group?"群聊："+(group?.["会话名称"]||scope.group):"");
  filtered=filterRows();const size=view==="overview"?6:16;
  const pages=Math.max(1,Math.ceil(filtered.length/size));
  page=Math.max(1,Math.min(page,pages));
@@ -261,10 +293,10 @@ function setView(next){
  view=next;page=1;
  for(const b of document.querySelectorAll("[data-view]"))b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
  text("crumb","/ "+names[view][0]);text("title",names[view][1]);
- $("dashboard").hidden=view!=="overview";$("queue").hidden=view==="rules";$("rules").hidden=view!=="rules";$("to-reviews").hidden=view!=="overview";
+ $("dashboard").hidden=view!=="overview";$("queue").hidden=!["overview","reviews"].includes(view);$("groups").hidden=view!=="groups";$("imports").hidden=view!=="imports";$("rules").hidden=view!=="rules";$("scope-bar").hidden=["rules","imports"].includes(view);$("to-reviews").hidden=view!=="overview";
  renderAll();window.scrollTo(0,0);
 }
-function renderAll(){renderTop();if(view==="overview")renderStats();renderQueue()}
+function renderAll(){renderTop();if(view==="overview")renderStats();if(view==="groups")renderGroups();if(view==="imports")appendImportRows();renderQueue()}
 function renderRules(){
  const method=el("article","","panel");method.append(el("h2","事件判定顺序"));
  const methodList=el("ol");
@@ -297,7 +329,7 @@ function openDetail(row){
  text("detail-text",row["外部证据摘要"]||"该事件没有可读摘要。");
  const refs=Object.entries({"业务主题":row["业务主题"],"外部消息原表行号":row["外部消息原表行号"],"负反馈证据行号":row["负反馈证据行号"],"回复候选行号":row["相关回复候选行号"],"关键词或证据":row["关键词或证据"],"处理结果":row["处理结果"],"导入时分类":[row["一级分类"],row["二级分类"],row["三级分类"]].filter(Boolean).join(" / ")});
  $("refs").replaceChildren(...refs.flatMap(([k,v])=>[el("dt",k),el("dd",v||"—")]));
- text("detail-reason",row["判断依据"]||"");text("review-error","");
+ text("detail-reason",row["判断依据"]||"");contextList(row);text("review-error","");
  $("review-decision").value=decision(row)==="未识别"?"":decision(row);
  const current=category(row);$("review-l1").replaceChildren(option("","请选择"),...[...new Set([...CATEGORIES,...(current?[current]:[])])].map(k=>option(k)));
  $("review-l1").value=current;$("review-l2").value=category(row,2);$("review-l3").value=category(row,3);$("review-note").value=row["校对说明"]||row["人工修订"]||"";
@@ -315,11 +347,442 @@ $("review-form").addEventListener("submit",async e=>{
  if(l1&&l1!=="一级归因待核"&&(!l2||!l3)){text("review-error","请补充二级和三级分类，或将一级设为归因待核。");return}
  const snapshot={...source,rows:source.rows.map(r=>r===row?{...row,"最终判定":d,"校对一级":l1,"校对二级":l2,"校对三级":l3,"工作台校对状态":"已校对","校对时间":new Date().toISOString(),"校对说明":$("review-note").value.trim()}:r)};
  const button=e.submitter;button.disabled=true;let durable=false;
- try{if(!source.demo){await persist(snapshot);savedReal=snapshot;durable=true}}
+ try{if(!source.demo){await writeBatch(snapshot);savedReal=snapshot;durable=true}}
  catch{savedReal=snapshot}
  finally{button.disabled=false}
  source=snapshot;$("detail").close();renderAll();toast(durable?"已保存到当前浏览器":source.demo?"已更新演示事件":"已保留在本页，请导出 CSV 保存");
 });
+"use strict";
+const RAW_FIELDS=[
+ ["发送人","发送者","发言人","发送方"],["接收者","接收人","群名称","接收方","会话名称"],["聊天类型","会话类型","消息类型"],
+ ["消息内容","聊天内容","会话内容","内容","消息正文"],["消息时间","发送时间","时间","消息发送时间"]
+];
+const ANALYSIS_FIELDS=["初筛等级","关联上下文"];
+function rawColumns(header){
+ const names=header.map(x=>String(x??"").trim().replace(/^\uFEFF/,""));
+ const indices=RAW_FIELDS.map(list=>names.findIndex(n=>list.includes(n)));
+ return indices.every(i=>i>=0)?indices:null;
+}
+function readRawRows(matrix){
+ const h=matrix.slice(0,12).findIndex(entry=>rawColumns(entry.cells));
+ if(h<0)return null;
+ const f=rawColumns(matrix[h].cells);
+ return matrix.slice(h+1).map(entry=>({row:entry.row, values:f.map(j=>String(entry.cells[j]??""))})).filter(entry=>entry.values.some(Boolean));
+}
+const rawTopics=[
+ ["红冲换开",/红冲|冲红|作废|换开|重新开票|重开发票/],
+ ["发票交付",/收[不到到].{0,6}(?:发票|票)|(?:发票|开票).{0,12}(?:邮箱|邮件|收不到|没收到|PDF|XML)|(?:邮箱|PDF|XML).{0,12}(?:发票|票)|收票|重发发票/i],
+ ["发票",/发票|开票|专票|普票|乐企|税务|税局|票号|抬头|开具|未开票|开不了票/],
+ ["班结报表",/班结|班次|交班|结班|日结|对账|对帐|报表|应收|实收/],
+ ["资金到账",/提现|到账|到帐|打款|分账|手续费/],
+ ["会员营销",/会员|优惠|折扣|直降|权益|积分|优惠券|车队|充值|储值|油卡|开卡|活动/],
+ ["设备打印",/小票|打印|吐纸|播报|音箱|飞鹅/],
+ ["订单支付",/订单|支付|交易|退款|消单|销单|扣款|卡单|挂单|收款|枪号|流水号/],
+ ["设备连接",/双屏机|手持机|pos|油机|油枪|采集器|集线器|一体机|扫码枪|信号|收银机/i],
+ ["油站配置",/油价|调价|挂牌价|油品|库存|卸油|配置|设置/],
+ ["账号权限",/权限|登录|登入|登不上|账号|验证码|小程序|公众号|终端|后台|页面/],
+ ["查询导出",/导出|查询|明细|数据/],
+ ["服务响应",/客服|交接|值班|负责人|回复|反馈|处理进度|售后/]
+];
+const symptom=/失败|报错|不能用|不成功|黑屏|闪退|死机|卡死|卡住|卡顿|卡单|没反应|无反应|没有反应|不显示|没有显示|查不到|找不到|开不了|开不出|没(?:有)?开票|未开票|不出票|没出.{0,6}码|收不到|没收到|没有收到|未消单|没消单|没有消单|不消单|没(?:有)?订单|未上传|没上传|没同步|不同步|未返回|没返回|没到账|没有到账|未到账|退不了|用不了|进不去|上不去|登不上|付不了|扫不了|充不了|无法(?:支付|退|使用|开|收|登|查|交班|取消)|支付不了|不一致|不对|对不上|多扣|重复(?:扣|收费|发)|漏发|没优惠|没有优惠|未生效|设置错|配置错|配错|没配置好|操作错|开错|付错|一直.{0,8}(?:开票中|支付中|处理中|没回复)|太慢|太久|[^没]投诉|不支持|断网|掉线|无信号|没信号|连不上|打不出|不打印|卡纸/;
+const serviceIssue=/没人.{0,4}(?:回复|回应|理|处理|接手)|一直.{0,5}没回|等了.{1,12}(?:没回|没有回复|没人)|没做好交接|(?:客服|你们|运营|工作人员).{0,10}(?:配错|配置错|漏配|调错)|(?:已催|反映|反馈|提了).{0,6}(?:多次|很久|好几天).{0,8}(?:没回|没处理|未解决)/;
+const hardwareIssue=/(?:pos|双屏机|手持机|集线器|采集器|油枪|油机|收银机|打印机|小票机|扫码枪|终端|电脑|设备).{0,16}(?:黑屏|死机|卡死|卡住|卡顿|闪退|掉线|断网|无反应|没反应|没有反应|没信号|无信号|无法开机|连不上|不出纸|不打印|坏了|卡纸)/i;
+const intent=/请问|麻烦|帮(?:忙|我)|辛苦|怎么|为什么|哪里|如何|请|需要|开通|调价|设(?:置|为)|配(?:置|好)|导出|改成|调整|增加|取消/;
+const weak=/^(?:你好|您好|在吗|有人吗|有人在吗|老师|客服|快点|处理好了吗|什么情况|咋回事|怎么回事|怎么办|帮忙看看|麻烦看下|谁值班|催一下)[\s，。！!?？]*$/;
+const weakContinuity=/^(?:还是|仍然|依旧|又|也)?(?:不行|不可以|失败|开不了|没反应|进不去|没收到|没到账|对不上|不显示|不对)[了啊呢呀哈]*[\s，。！!?？]*$/;
+const confirmRecovery=/^(?:现在)?(?:可以了|恢复了|搞定了|好了|正常了|问题解决了|已经到账了)[\s，。！!谢啦]*$/;
+const ack=/^(?:好的?|收到|是的|谢谢|明白了|了解了|辛苦了|嗯+|OK|行|稍等|我看下|我查查|我看一下)[\s，。！!谢啦哈]*$/i;
+const scheduled=/^(?:麻烦|请|帮忙|辛苦)?\s*(?:将|把|给)?[^。；]{0,24}(?:设置为|配置成|改成|调整为|关闭|不参与|不需要|不用|禁止|不要)[^。；]{0,28}(?:开票|支付|打印|优惠|出票|小票|播报)|^尊敬的商户您好|发改委价格将于/;
+const condition=/(?:^|[，。；])\s*(?:如果|假如|万一|会不会|是否会|要是|避免)/;
+const stagePatterns=[
+ ["支付",/付不了|无法支付|扣款|付款码|不收款|支付失败/],
+ ["消单",/消单|销单|挂单|卡单/],
+ ["退款",/退款|退不了|退回/],
+ ["额度",/额度不足|没额度|开票额度|税控额度/],
+ ["交付",/邮箱|收不到.{0,5}票|重发/],
+ ["记录",/开票记录|状态不一致|税局.{0,6}查不到|票号/]
+];
+const thirdName=/(支付宝|慧穗|微信|诺诺|银联|易宝|滴滴|税局|税务局|税务平台)/;
+const techBug=/(?:技术|研发)(?:同学|侧|那边)?[，：\s]*(?:已)?(?:确认|定位).{0,12}(?:bug|程序缺陷|代码缺陷|回调覆盖)|(?:代码|程序).{0,7}(?:缺陷|并发覆盖)/i;
+const directThird=/(?:确认|定位|反馈|收到.{0,4}回执).{0,12}(?:支付宝|慧穗|微信|诺诺|银联|易宝|滴滴|税务平台).{0,10}(?:接口异常|接口报错|故障|系统繁忙|服务限制)|(?:支付宝|慧穗|微信|诺诺|银联|易宝|滴滴)(?:侧|端|接口|通道).{0,5}(?:故障|异常|超时|维护|报错)|税(?:务)?局.{0,5}(?:额度不足|系统维护)|税务平台.{0,5}(?:额度不足|系统维护)/;
+const strongConfig=/批量|自助|入口|按钮|筛选|不支持|缺少.{0,8}功能/;
+function rawText(value){
+ return value.replace(/^["“][\s\S]{0,3000}?["”]\s*[-—]{3,}\s*/,"").replace(/@[^\s@]+[\u2005\s]+/g,"").trim();
+}
+function cleanEvidence(t){
+ return t.replace(/https?:\/\/\S+/gi,"[链接]").replace(/\b[A-Za-z0-9+._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,"[邮箱]")
+ .replace(/(?<!\d)\d{7,}(?!\d)/g,"[编号]").replace(/@[^\s@]+/g,"[提及]")
+ .replace(/((?:密码|验证码|银行卡号|身份证号|账号|税号|手机号|电话)[：:= ]+)[^，。；,;\s]+/g,"$1[已遮盖]").slice(0,600);
+}
+function parseChatTime(input,date1904=false){
+ let value=String(input||"").trim();
+ if(/^\d{5}(?:\.\d+)?$/.test(value)){
+  const ms=Math.round((Number(value)-(date1904?24107:25569))*86400)*1000;
+  return new Date(ms).toISOString().slice(0,19).replace("T"," ");
+ }
+ const m=value.match(/^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})日?(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+ if(!m)return "";
+ const [,y,month,d,h="00",min="00",sec="00"]=m;
+ const pad=v=>v.padStart(2,"0");
+ const out=y+"-"+pad(month)+"-"+pad(d)+" "+pad(h)+":"+min+":"+sec;
+ const ms=Date.parse(out.replace(" ","T")+"Z");
+ return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===out.slice(0,10)?out:"";
+}
+function isPlaceholder(text){return /^(?:\s|[，。!?！？、]|\[[^\]\n]{1,22}\]|撤回了一条消息|@[^\s@]+|https?:\/\/\S+)+$/i.test(text)}
+function classifyMessage(text){
+ const topic=rawTopics.find(([,p])=>p.test(text))?.[0]||"";
+ const ids=[...new Set(text.match(/(?<!\d)\d{15,22}(?!\d)/g)||[])];
+ const sites=[...new Set([...text.matchAll(/(?:^|[\s，、。；：])([\u4e00-\u9fffA-Za-z]{2,13}(?:加油站|加气站|油站|站))(?=[\s，。；：]|有|的|不|也|$)/g)].map(x=>x[1]))];
+ const stage=stagePatterns.find(([,p])=>p.test(text))?.[0]||"";
+ const hit=text.match(symptom)?.[0]||text.match(serviceIssue)?.[0]||"";
+ const ignored=!text||isPlaceholder(text)||/^尊敬的商户您好|发改委价格将于|^群公告/.test(text);
+ const metaOnly=!!(!ignored&&(weak.test(text)||weakContinuity.test(text)||ack.test(text)||confirmRecovery.test(text)));
+ const concrete=!!(topic||/(?:单|站|票|客户|顾客|设备).{0,8}(?:失败|打不开|异常)/.test(text));
+ const confounding=(scheduled.test(text)||condition.test(text))&&!/(?:但|实际|结果|一直|已发生|却|仍然|还是|失败|报错|投诉|不一致)/.test(text);
+ const negative=!!(!ignored&&!metaOnly&&!confounding&&(serviceIssue.test(text)||(hit&&concrete)));
+ const anchor=!!(!ignored&&!metaOnly&&(negative||(topic&&intent.test(text))||(text.length>=10&&/(?:帮我|麻烦把|请把|为什么|怎么操作|查一下)/.test(text))));
+ return {topic:topic||"其他",stage,ids,sites,hit,ignored,metaOnly,negative,anchor,possible:!!(hit&&!negative&&!ignored&&!confounding)};
+}
+const resultLabels={
+ "红冲换开":"红冲／作废／换开受阻","发票交付":"收票或票据格式受阻","发票":"开具失败或开票记录异常",
+ "班结报表":"班结或报表统计差异","资金到账":"到账或结算金额异常","会员营销":"优惠、充值或权益结果异常",
+ "设备打印":"打印或出单异常","订单支付":"支付／消单／退款状态异常","设备连接":"连接或采集异常",
+ "油站配置":"调价或门店配置异常","账号权限":"登录／权限／页面受阻","查询导出":"查询或导出受限"
+};
+function classification(event){
+ const own=event.evidence.map(m=>m.text).join(" ");
+ // Same-order or explicitly quoted replies supply stronger attribution evidence.
+ const trusted=event.messages.filter(m=>!m.external&&(m.link==="订单号一致"||m.link==="明确引用")).map(m=>m.text).join(" ");
+ if(techBug.test(trusted))return ["BUG",event.topic,"技术确认缺陷","有明确证据","有可关联的技术回复确认缺陷。"];
+ const third=(trusted.match(directThird)||own.match(directThird))?.[0];
+ if(third){
+  const name=third.match(thirdName)?.[0]||"其他第三方";
+  return ["第三方问题",/^税/.test(name)?"税务平台":name,/额度不足/.test(third)?"税局开票额度不足":"平台通道异常或限制",trusted.includes(third)?"有明确证据":"待核","原文指向第三方异常或限制。"];
+ }
+ if(serviceIssue.test(own)){
+  if(/配错|配置错|漏配|调错/.test(own))return ["客服问题","配置操作","误配或漏配","待核","用户指向客服配置差错，核对操作记录。"];
+  return ["客服问题","响应与跟进",/交接|接手/.test(own)?"无人接续":"回应慢或无人回应","待核","用户报告具体服务落差，核对回复时间与同一事项。"];
+ }
+ if(hardwareIssue.test(own))return ["硬件问题",/打印机|小票机|扫码枪/.test(own)?"小票与外设":/油机|油枪|采集器|集线器/.test(own)?"前场与采集设备":"收银终端","终端卡顿、无响应或连接异常","待核","按明确设备症状初分，物理根因待核。"];
+ if(resultLabels[event.topic]&&event.evidence.some(m=>m.info.anchor)){
+  const l2=strongConfig.test(own)?"功能不全或范围受限":"功能结果异常";
+  const l3=event.topic==="发票"&&/一直.{0,8}开票中/.test(own)?"开票处理中超时":resultLabels[event.topic];
+  return ["产品问题",l2,l3,"待核","有实际功能阻塞或可见结果异常，根因待核。"];
+ }
+ return ["一级归因待核","","","待核","异常已被报告，现有证据不足以确定一级归因。"];
+}
+function analyzeChat(raw,name,{windowMinutes=90,date1904=false}={}){
+ if(raw.length>200000)throw Error("单批最多分析 20 万条消息，请按日期拆分。");
+ const seen=new Set(), messages=[], counters={raw:raw.length,duplicate:0,invalid:0,internalChat:0,external:0,weak:0};
+ for(const {row,values} of raw){
+  const unique=JSON.stringify(values);
+  if(seen.has(unique)){counters.duplicate++;continue}
+  seen.add(unique);
+  const [sender,receiver,type,body,at]=values.map(v=>v.trim());
+  const time=parseChatTime(at,date1904);
+  if(!sender||!receiver||!time||!type){counters.invalid++;continue}
+  if(type==="内部单聊"){counters.internalChat++;continue}
+  const group=/群/.test(type);
+  const key=group?"群:"+receiver:"单:"+[sender,receiver].sort().join("\u0001");
+  const external=/(?:@微信|@)$/.test(sender);
+  if(external)counters.external++;
+  const clean=rawText(body), info=classifyMessage(clean);
+  messages.push({row,sender,receiver,body,text:clean,time,minutes:Date.parse(time.replace(" ","T")+"Z")/60000,key,type:group?"群聊":"外部单聊",external,info});
+ }
+ messages.sort((a,b)=>a.minutes-b.minutes||b.row-a.row);
+ const groups=new Map(),events=[],unbound=[];
+ const semanticEqual=(a,b)=>a===b||a==="其他"||b==="其他";
+ const common=(arr,set)=>arr.some(v=>set.has(v));
+ for(const m of messages){
+  let group=groups.get(m.key);
+  if(!group){group={code:"C"+String(groups.size+1).padStart(5,"0"),active:[],name:m.type==="群聊"?m.receiver:"外部单聊"};groups.set(m.key,group)}
+  if(m.info.ignored)continue;
+  const candidate=group.active.filter(e=>m.minutes-e.last<=Math.max(windowMinutes*2,1440));
+  const matching=candidate.flatMap(e=>{
+   const sameOrder=common(m.info.ids,e.ids),sameActor=e.actors.has(m.sender),sameTopic=semanticEqual(m.info.topic,e.topic),delta=m.minutes-e.last;
+   const sameSite=m.info.sites.length&&common(m.info.sites,e.sites);
+   if(m.info.ids.length&&e.ids.size&&!sameOrder||m.info.sites.length&&e.sites.size&&!sameSite)return [];
+   if(e.closed&&!sameOrder&&m.info.anchor)return [];
+   if(sameOrder&&sameTopic&&delta<=1440)return [{e,score:1000-delta/10,link:"订单号一致"}];
+   if(m.external&&m.info.anchor&&sameTopic&&m.info.topic!=="其他"&&(!m.info.stage||!e.stage||m.info.stage===e.stage)&&delta<=windowMinutes&&(sameActor||sameSite))return [{e,score:130-delta,link:sameSite?"站点与主题一致":"发言人与主题一致"}];
+   if(!m.external&&delta<=30&&e.actors.size&&[...e.actors].some(a=>(a.replace(/@(?:微信)?$/,"").length>=2&&m.body.includes("@"+a.replace(/@(?:微信)?$/,"")))||e.messages.some(last=>last.external&&last.text.length>=10&&m.body.includes(last.text))))return [{e,score:95-delta,link:"明确引用"}];
+   if(sameActor&&m.external&&!m.info.anchor&&sameTopic&&delta<=20)return [{e,score:40-delta,link:"同一发言人的短句"}];
+   if(!m.external&&delta<=10&&sameTopic&&m.info.topic!=="其他")return [{e,score:15-delta,link:"同会话关联候选"}];
+   return [];
+  }).sort((a,b)=>b.score-a.score);
+  const best=matching[0],ambiguous=matching.length>1&&best.score<750&&best.score-matching[1].score<3;
+  if(best&&!ambiguous){
+   const e=best.e;
+   m.link=best.link;e.messages.push(m);e.end=m.time;
+   if(m.external){e.last=m.minutes;e.actors.add(m.sender);m.info.ids.forEach(id=>e.ids.add(id));m.info.sites.forEach(s=>e.sites.add(s));
+    if(m.info.negative||weakContinuity.test(m.text)&&(e.evidence.length||e.topic!=="其他"))e.evidence.push(m);
+    if(confirmRecovery.test(m.text))e.closed=true;
+   }
+  }else if(m.external&&m.info.anchor){
+   const e={group,last:m.minutes,first:m.time,end:m.time,topic:m.info.topic,stage:m.info.stage,ids:new Set(m.info.ids),sites:new Set(m.info.sites),actors:new Set([m.sender]),messages:[m],evidence:m.info.negative?[m]:[],closed:false};
+   m.link="事件起点";events.push(e);group.active.push(e);
+  }else if(m.external&&(m.info.possible||weak.test(m.text)||weakContinuity.test(m.text))){
+   counters.weak++;if(unbound.length<500)unbound.push(m.row);
+  }
+  group.active=candidate.length===group.active.length?group.active:group.active.filter(e=>m.minutes-e.last<=Math.max(windowMinutes*2,1440));
+ }
+ const rows=events.map((e,i)=>{
+  const negative=e.evidence.length>0;
+  const pending=!negative&&e.messages.some(m=>m.external&&m.info.possible);
+  const cat=negative?classification(e):["","","","",pending?"有疑似问题信号，需补充事实。":"未识别到明确负反馈，按业务咨询或代办候选记录。"];
+  const first=e.messages[0], ext=e.messages.filter(m=>m.external), replies=e.messages.filter(m=>!m.external);
+  const inline=(e.evidence[0]||first);
+  const context=[...new Map([...e.messages.slice(0,6),...replies.slice(0,4),...e.evidence.slice(0,5),...e.messages.slice(-4)].map(m=>[m.row,m])).values()].sort((a,b)=>a.minutes-b.minutes);
+  return {
+   "事件ID":"E"+String(i+1).padStart(5,"0"),"首条时间":e.first,"末条时间":e.end,"聊天类型":first.type,"会话代号":e.group.code,"会话名称":e.group.name,
+   "业务主题":e.topic,"负反馈初判":negative?"是":pending?"待核":"未识别","一级分类":cat[0],"二级分类":cat[1],"三级分类":cat[2],
+   "判断依据":cat[4],"关键词或证据":inline.info.hit,"外部证据摘要":inline.row+" "+cleanEvidence(inline.text),
+   "外部消息原表行号":ext.map(m=>m.row).join(" "),"负反馈证据行号":e.evidence.map(m=>m.row).join(" "),"相关回复候选行号":replies.map(m=>m.row).join(" "),
+   "处理结果":e.closed?"用户确认恢复":"未确认","校对状态":"待逐条校对","人工修订":"","初筛等级":cat[3],
+   "关联上下文":JSON.stringify(context.map(m=>({row:m.row,time:m.time,role:m.external?"外部用户":"内部回复",link:m.link,message:cleanEvidence(m.text)})))
+  };
+ });
+ return {name,demo:false,headers:[...new Set([...columns,"会话名称",...ANALYSIS_FIELDS])],rows,origin:"raw",analysis:{...counters,windowMinutes,unique:seen.size,unbound},importedAt:new Date().toISOString()};
+}
+function zipEntries(buffer){
+ const bytes=new Uint8Array(buffer),v=new DataView(buffer);
+ let eocd=-1;
+ for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65557);p--){if(v.getUint32(p,true)===0x06054b50&&p+22+v.getUint16(p+20,true)===bytes.length){eocd=p;break}}
+ if(eocd<0)throw Error("未读取到 XLSX 的 ZIP 目录。");
+ const count=v.getUint16(eocd+10,true);
+ if(count===65535||v.getUint16(eocd+4,true)!==0)throw Error("当前版本不支持分卷或 ZIP64 工作簿。");
+ const entries=new Map(),decoder=new TextDecoder();
+ let p=v.getUint32(eocd+16,true);
+ for(let i=0;i<count;i++){
+  if(p+46>eocd||v.getUint32(p,true)!==0x02014b50)throw Error("工作簿 ZIP 目录有损坏。");
+  const nameLen=v.getUint16(p+28,true),extraLen=v.getUint16(p+30,true),commentLen=v.getUint16(p+32,true);
+  const name=decoder.decode(bytes.subarray(p+46,p+46+nameLen));
+  entries.set(name,{method:v.getUint16(p+10,true),compressed:v.getUint32(p+20,true),size:v.getUint32(p+24,true),offset:v.getUint32(p+42,true),flags:v.getUint16(p+8,true)});
+  p+=46+nameLen+extraLen+commentLen;
+ }
+ return async name=>{
+  const f=entries.get(name);
+  if(!f)return null;
+  if(f.size>90*1024*1024||f.flags&1)throw Error("工作簿内容过大或文件已加密。");
+  if(f.offset+30>eocd||v.getUint32(f.offset,true)!==0x04034b50)throw Error("工作簿文件头有损坏。");
+  const start=f.offset+30+v.getUint16(f.offset+26,true)+v.getUint16(f.offset+28,true);
+  if(start+f.compressed>eocd)throw Error("工作簿内容位置无效。");
+  const compressed=bytes.subarray(start,start+f.compressed);
+  if(f.method===0)return decoder.decode(compressed);
+  if(f.method!==8)throw Error("工作簿压缩格式不受支持。");
+  if(typeof DecompressionStream==="undefined")throw Error("当前浏览器未提供解压能力，可改用 CSV。");
+  const reader=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+  const parts=[];let size=0;
+  while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>f.size){await reader.cancel();throw Error("工作簿展开大小与声明不符。")}parts.push(decoder.decode(value,{stream:true}))}
+  if(size!==f.size)throw Error("工作簿展开大小与声明不符。");
+  return parts.join("")+decoder.decode();
+ };
+}
+function xmlDoc(text){
+ if(!text)return null;
+ const xml=new DOMParser().parseFromString(text,"application/xml");
+ if(xml.getElementsByTagName("parsererror").length)throw Error("工作簿 XML 无法读取。");
+ return xml;
+}
+const allXml=(root,tag)=>Array.from(root?.getElementsByTagNameNS("*",tag)||[]);
+function columnIndex(value){
+ const letters=(value||"").match(/^[A-Z]+/)?.[0]||"A";
+ let n=0;for(const c of letters)n=n*26+c.charCodeAt(0)-64;return n-1;
+}
+const textXml=(node,tag)=>allXml(node,tag).map(c=>c.textContent).join("");
+async function readChatXlsx(buffer){
+ const get=zipEntries(buffer);
+ const book=xmlDoc(await get("xl/workbook.xml"));
+ const rel=xmlDoc(await get("xl/_rels/workbook.xml.rels"));
+ if(!book||!rel)throw Error("工作簿未包含标准 Excel 工作表。");
+ const shared=allXml(xmlDoc(await get("xl/sharedStrings.xml")),"si").map(n=>textXml(n,"t"));
+ const track=new Map(allXml(rel,"Relationship").map(n=>[n.getAttribute("Id"),n.getAttribute("Target")]));
+ const date1904=["1","true"].includes(allXml(book,"workbookPr")[0]?.getAttribute("date1904"));
+ for(const sheet of allXml(book,"sheet").slice(0,12)){
+  const id=sheet.getAttribute("r:id")||sheet.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+  const target=track.get(id);
+  if(!target||target.includes("..")||target.includes(":"))continue;
+  const worksheet=xmlDoc(await get(target.startsWith("/")?target.slice(1):"xl/"+target));
+  if(!worksheet)continue;
+  const matrix=allXml(worksheet,"row").map((r,i)=>{
+   const cells=[];let index=0;
+   for(const c of Array.from(r.children).filter(c=>c.localName==="c")){
+    const col=c.hasAttribute("r")?columnIndex(c.getAttribute("r")):index;
+    index=col+1;
+    const type=c.getAttribute("t"), value=textXml(c,"v");
+    cells[col]=type==="s"?shared[Number(value)]||"":type==="inlineStr"?textXml(c,"t"):value;
+   }
+   return {row:Number(r.getAttribute("r"))||i+1,cells};
+  });
+  if(matrix.slice(0,12).some(r=>rawColumns(r.cells))||matrix.slice(0,12).some(r=>r.cells.includes("事件ID")&&r.cells.includes("负反馈初判")))return {matrix,date1904,sheet:sheet.getAttribute("name")};
+ }
+ throw Error("没有找到包含发送人、接收者、聊天类型、消息内容和消息时间的明细表。");
+}
+
+"use strict";
+const AUX_VIEWS={groups:["群聚合","群聚合"],imports:["导入与分析","导入与分析"]};
+Object.assign(names,AUX_VIEWS);
+const scope={from:"",to:"",type:"",group:""};
+let library=[],groupPage=1;
+function inScope(row){
+ const date=dateOf(row);
+ return (!scope.from||date&&date>=scope.from)&&(!scope.to||date&&date<=scope.to)&&(!scope.type||row["聊天类型"]===scope.type);
+}
+function applyScope(){page=1;groupPage=1;renderAll()}
+function wireScope(){
+ for(const [id,k] of [["from-filter","from"],["to-filter","to"],["type-filter","type"]]){
+  $(id).addEventListener("change",()=>{
+   const now=$(id).value;
+   if(k==="from"&&scope.to&&now>scope.to||k==="to"&&scope.from&&now&&now<scope.from){$(id).value=scope[k];toast("开始日期不能晚于结束日期");return}
+   scope[k]=now;applyScope();
+  });
+ }
+ $("clear-scope").addEventListener("click",()=>{clearScope();applyScope()});
+ $("trend-period").addEventListener("change",renderTrend);
+ $("clear-group").addEventListener("click",()=>{scope.group="";applyScope()});
+ $("group-query").addEventListener("input",()=>{groupPage=1;renderGroups()});
+ $("group-prev").addEventListener("click",()=>{groupPage--;renderGroups()});
+ $("group-next").addEventListener("click",()=>{groupPage++;renderGroups()});
+ $("imports-upload").addEventListener("click",()=> $("open-import").click());
+}
+function clearScope(){
+ Object.assign(scope,{from:"",to:"",type:"",group:""});
+ for(const id of ["from-filter","to-filter","type-filter","group-query"])$(id).value="";
+}
+function renderGroups(){
+ const map=new Map();
+ for(const r of source.rows){
+  if(r["聊天类型"]!=="群聊"||!inScope(r))continue;
+  const key=r["会话代号"]||"未知群", name=r["会话名称"]||key;
+  if(!map.has(key))map.set(key,{key,name,count:0,neg:0,pending:0,topics:new Map()});
+  const m=map.get(key),d=decision(r);m.count++;m.neg+=d==="负反馈";m.pending+=!reviewed(r);
+  if(d==="负反馈"){const t=r["业务主题"]||"其他";m.topics.set(t,(m.topics.get(t)||0)+1)}
+ }
+ const query=$("group-query").value.trim().toLowerCase();
+ const list=[...map.values()].filter(g=>[g.key,g.name].join(" ").toLowerCase().includes(query)).sort((a,b)=>b.neg-a.neg||b.count-a.count);
+ const size=16,pages=Math.max(1,Math.ceil(list.length/size));
+ groupPage=Math.max(1,Math.min(groupPage,pages));
+ const shown=list.slice((groupPage-1)*size,groupPage*size).map(g=>{
+  const tr=el("tr"),title=el("td"),button=el("button",g.name,"event-button");
+  button.type="button";button.addEventListener("click",()=>{
+   scope.group=g.key;$("query").value="";$("decision-filter").value="";$("class-filter").value="";$("review-filter").value="";setView("reviews");
+  });title.append(button,el("span",g.name===g.key?"群聊":g.key,"subtext"));
+  const hot=[...g.topics].sort((a,b)=>b[1]-a[1])[0]?.[0]||"—";
+  tr.append(title,el("td",num(g.count)),el("td",num(g.neg)),el("td",(g.neg/g.count*100).toFixed(2)+"%"),el("td",hot),el("td",num(g.pending)));return tr;
+ });
+ if(!shown.length){const r=el("tr"),c=el("td","当前范围内没有可聚合的群聊事件。","empty");c.colSpan=6;r.append(c);shown.push(r)}
+ $("groups-body").replaceChildren(...shown);
+ text("group-count",num(list.length)+" 个群");
+ text("group-page",groupPage+" / "+pages);
+ $("group-prev").disabled=groupPage===1;$("group-next").disabled=groupPage===pages;
+}
+function renderRankings(rows){
+ const areas=[
+  ["rank-topic","负反馈业务主题",r=>r["业务主题"]],
+  ["rank-l2","二级分类",r=>category(r,2)],
+  ["rank-l3","三级分类",r=>category(r,3)]
+ ];
+ for(const [id,title,key] of areas){
+  const counts=new Map();
+  for(const r of rows){if(decision(r)!=="负反馈")continue;const label=key(r);if(label)counts.set(label,(counts.get(label)||0)+1)}
+  const sorted=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const box=$(id);
+  box.replaceChildren(el("h2",title));
+  const list=el("div","","rank-list");
+  for(const [label,total] of sorted){
+   const line=el("div","","rank-row"),name=el("span",label),count=el("b",num(total));
+   name.title=label;line.append(name,count);list.append(line)
+  }
+  if(!sorted.length)list.append(el("p","当前范围暂无数据。","muted"));
+  box.append(list);
+ }
+}
+function contextList(row){
+ let context;
+ try{context=JSON.parse(row["关联上下文"]||"[]")}catch{context=[]}
+ const target=$("context-list");target.replaceChildren();
+ if(!Array.isArray(context)||!context.length){target.hidden=true;return}
+ target.hidden=false;target.append(el("h4","时间线"));
+ for(const msg of context.slice(0,30)){
+  const item=el("li","",msg.role==="外部用户"?"context-external":"context-internal");
+  item.append(el("div",[msg.time,msg.role,"原表第 "+msg.row+" 行",msg.link].filter(Boolean).join(" · "),"subtext"),el("div",String(msg.message||"")));
+  target.append(item);
+ }
+}
+function batchSummary(data){
+ return {id:data.id,name:data.name,origin:data.origin||"review",at:data.importedAt||new Date().toISOString(),total:data.rows.length,neg:data.rows.filter(r=>decision(r)==="负反馈").length,reviewed:data.rows.filter(reviewed).length};
+}
+function makeBatch(data){
+ return {...data,id:data.id||((globalThis.crypto?.randomUUID?.())||Date.now()+"-"+Math.random().toString(36).slice(2)),importedAt:data.importedAt||new Date().toISOString()};
+}
+function restoreLibrary(){
+ return new Promise((resolve,reject)=>{
+  const q=database.transaction("workbench").objectStore("workbench").get("library");
+  q.onsuccess=()=>resolve(Array.isArray(q.result)?q.result:[]);q.onerror=()=>reject(q.error);
+ });
+}
+function readBatch(id){
+ return new Promise((resolve,reject)=>{
+  const q=database.transaction("workbench").objectStore("workbench").get("batch:"+id);
+  q.onsuccess=()=>q.result?resolve(q.result):reject(Error("当前浏览器找不到该批次。"));q.onerror=()=>reject(q.error);
+ });
+}
+function writeBatch(data){
+ if(!database)return Promise.reject(Error("浏览器本地存储不可用"));
+ const meta=batchSummary(data), updated=[meta,...library.filter(x=>x.id!==data.id)].sort((a,b)=>b.at.localeCompare(a.at));
+ return new Promise((resolve,reject)=>{
+  const tx=database.transaction("workbench","readwrite"),store=tx.objectStore("workbench");
+  // Keep old event data under its own key and keep the current key compatible with the previous version.
+  store.put(data,"batch:"+data.id);store.put(data,"current");store.put(updated,"library");
+  tx.oncomplete=()=>{library=updated;resolve()};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("保存中断"));
+ });
+}
+function appendImportRows(){
+ const current=$("batch-summary");current.replaceChildren();
+ current.append(el("h2","当前批次"),el("p",source.demo?"当前显示演示数据。":"当前："+source.name,"muted"));
+ const a=source.analysis;
+ if(a){
+  const boxes=el("div","","batch-metrics");
+  for(const [label,value] of [["原始消息",a.raw],["原记录去重后",a.unique],["外部消息",a.external],["无锚点弱信号",a.weak]]){
+   const item=el("div");item.append(el("strong",num(value)),el("span",label));boxes.append(item);
+  }
+  current.append(boxes,el("p","归并窗口 "+a.windowMinutes+" 分钟 · 排除无效记录 "+num(a.invalid)+" 条 · 排除内部单聊 "+num(a.internalChat)+" 条","muted"));
+  if(a.unbound.length){
+   const d=el("details");d.append(el("summary","待核短句原表行号（最多 500 条）"),el("p",a.unbound.join("、"),"muted"));current.append(d)
+  }
+ }
+ const shown=library.map(batch=>{
+  const tr=el("tr"),label=el("td",batch.name),status=el("td"),button=el("button",source.id===batch.id?"当前批次":"查看批次","btn");
+  button.type="button";button.disabled=source.id===batch.id;button.addEventListener("click",async()=>{
+   button.disabled=true;
+   try{const chosen=await readBatch(batch.id);await writeBatch(chosen);savedReal=chosen;switchDataset(chosen);toast("已切换批次")}
+   catch(err){toast(err.message||"打开批次失败");button.disabled=false}
+  });
+  label.append(el("span",batch.at.replace("T"," ").slice(0,16)+" UTC","subtext"));status.append(button);
+  tr.append(label,el("td",batch.origin==="raw"?"原始聊天":"事件明细"),el("td",num(batch.total)),el("td",num(batch.neg)),el("td",num(batch.reviewed)),status);return tr;
+ });
+ if(!shown.length){const tr=el("tr"),td=el("td","导入文件后，这里可切换本浏览器保存的批次。","empty");td.colSpan=6;tr.append(td);shown.push(tr)}
+ $("batches-body").replaceChildren(...shown);
+}
+async function readImportFile(file){
+ const bytes=await file.arrayBuffer(),win=Number($("analysis-window").value);
+ if(/\.xlsx$/i.test(file.name)){
+  const {matrix,date1904}=await readChatXlsx(bytes);
+  const raw=readRawRows(matrix);
+  if(raw)return analyzeChat(raw,file.name,{windowMinutes:win,date1904});
+  const hi=matrix.slice(0,12).findIndex(r=>r.cells.includes("事件ID")&&r.cells.includes("负反馈初判"));
+  if(hi<0)throw Error("未找到聊天明细或事件明细表头。");
+  const headers=Array.from(matrix[hi].cells,x=>x||"");
+  const data=matrix.slice(hi+1).filter(r=>r.cells.some(Boolean)).map(r=>Object.fromEntries(headers.map((k,i)=>[k,r.cells[i]||""])));
+  return {...parseDataset(csvString(headers,data),file.name),origin:"review"};
+ }
+ let input=new TextDecoder("utf-8").decode(bytes),first=input.split(/\r?\n/,1)[0];
+ if(!/事件ID|发送人|发送者|发言人|消息内容|聊天内容/.test(first))input=new TextDecoder("gb18030").decode(bytes);
+ const matrix=parseCSV(input,true).map((cells,i)=>({row:i+1,cells}));
+ const raw=readRawRows(matrix);
+ return raw?analyzeChat(raw,file.name,{windowMinutes:win}):{...parseDataset(input,file.name),origin:"review"};
+}
+
 for(const b of document.querySelectorAll("[data-view]"))b.addEventListener("click",()=>setView(b.dataset.view));
 for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>b.closest("dialog").close());
 $("to-reviews").addEventListener("click",()=>setView("reviews"));
@@ -328,13 +791,13 @@ $("class-filter").append(...CATEGORIES.map(k=>option(k)));
 $("prev").addEventListener("click",()=>{page--;renderQueue()});
 $("next").addEventListener("click",()=>{page++;renderQueue()});
 function switchDataset(next){
- source=next;
+ source=next;clearScope();
  for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).value="";
  setView("overview");
 }
 $("open-import").addEventListener("click",()=>{
  $("import-form").reset();text("import-error","");
- text("import-note",savedReal?"导入会替换当前工作台批次。需要保留旧批次时，请先导出。":"文件在当前浏览器中解析和保存。");
+ text("import-note","文件在当前浏览器解析。已保存的旧批次可在「导入与分析」中切换。");
  text("show-demo",source.demo&&savedReal?"返回本地数据":"浏览演示");
  $("show-demo").hidden=source.demo&&!savedReal;
  $("import-dialog").showModal();
@@ -347,17 +810,16 @@ $("import-form").addEventListener("submit",async e=>{
  e.preventDefault();text("import-error","");
  const f=$("import-file").files[0];if(!f)return;
  if(f.size>45*1024*1024){text("import-error","文件超过 45 MB，请按批次拆分后导入。");return}
- e.submitter.disabled=true;
+ const submit=e.submitter;submit.disabled=true;submit.textContent="正在处理…";
  try{
-  const bytes=await f.arrayBuffer();
-  let raw=new TextDecoder("utf-8").decode(bytes);
-  if(!raw.split(/\r?\n/,1)[0].includes("事件ID"))raw=new TextDecoder("gb18030").decode(bytes);
-  const next=parseDataset(raw,f.name);let durable=false;
-  try{await persist(next);durable=true}catch{}
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  const next=makeBatch(await readImportFile(f));let durable=false;
+  if(next.origin==="raw"&&!next.rows.length)throw Error("未识别到可归并的外部业务事件。请检查发送人标记、日期和消息内容。");
+  try{await writeBatch(next);durable=true}catch{}
   savedReal=next;switchDataset(next);$("import-dialog").close();
   toast("已导入 "+num(next.rows.length)+" 条事件"+(durable?"":"，请导出 CSV 保留本次校对"));
  }catch(err){text("import-error",err.message||"导入失败，请检查文件格式。")}
- finally{e.submitter.disabled=false}
+ finally{submit.disabled=false;submit.textContent="导入并处理"}
 });
 $("open-export").addEventListener("click",()=>{
  filtered=filterRows();
@@ -374,8 +836,15 @@ $("export-filtered").addEventListener("click",()=>exportCSV(filtered,"筛选"));
 $("export-json").addEventListener("click",()=>{
  download(JSON.stringify(filtered.map(agentRecord),null,2),(source.demo?"演示-":"")+"负反馈事件-Agent.json","application/json");$("export-dialog").close()
 });
-renderRules();renderAll();
-(async()=>{try{database=await openStore();savedReal=await restore();if(savedReal&&source===demo&&savedReal.rows?.length)switchDataset(savedReal)}catch{database=null}})();
+wireScope();renderRules();renderAll();
+(async()=>{try{
+ database=await openStore();library=await restoreLibrary();const saved=await restore();
+ if(saved&&source===demo&&saved.rows?.length){
+  savedReal=makeBatch(saved);
+  if(!saved.id){try{await writeBatch(savedReal)}catch{}}
+  switchDataset(savedReal);
+ }
+}catch{database=null}})();
 </script>
 </body>
 </html>
