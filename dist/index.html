@@ -173,7 +173,9 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
    <div class="panel-head"><div><h2 id="feedback-list-title">负反馈明细</h2><p class="muted" id="feedback-list-note"></p></div></div>
    <div class="filters">
     <input class="field search" id="feedback-search" type="search" placeholder="搜索事件、业务分类或证据" aria-label="搜索负反馈明细">
-    <label class="feedback-check" id="feedback-pending-wrap"><input id="feedback-pending" type="checkbox" checked>只看未人工标注</label>
+    <label id="feedback-pending-wrap" class="feedback-check">标注范围
+     <select id="feedback-pending" class="field" aria-label="标注范围"><option value="priority">优先复核（最多 20 条）</option><option value="suggested">所有建议复核</option><option value="all">全部对话</option><option value="reviewed">已人工标注</option></select>
+    </label>
    </div>
    <div class="table-scroll"><table class="feedback-records"><thead><tr><th scope="col">事件</th><th scope="col">业务分类</th><th scope="col">标注</th><th scope="col">证据摘要</th></tr></thead><tbody id="feedback-list-body"></tbody></table></div>
    <div class="pager"><span id="feedback-list-count"></span><div class="actions"><button class="btn" id="feedback-list-prev" type="button">上一页</button><span id="feedback-list-page"></span><button class="btn" id="feedback-list-next" type="button">下一页</button></div></div>
@@ -248,6 +250,7 @@ function matchesDecisionFilter(row,filter){
  if(!filter)return true;
  const status=decision(row);
  if(filter==="unflagged")return status==="非负反馈"||status==="未识别";
+ if(filter==="other")return status!=="负反馈";
  if(filter==="suspected")return (status==="未识别"||status==="待核")&&(row["主意图"]==="疑似异常待复核"||row["学习建议"]==="负反馈");
  return status===filter;
 }
@@ -1002,36 +1005,20 @@ function businessImported(){
  return scopedLocal()&&(catalogSourceMode==="local"||catalogSourceMode==="auto"&&hasCatalogLabels(source));
 }
 const scopeBusinessRows=()=>businessImported()?source.rows:catalogRows;
-const catalogDecisionOptions=[
- ["","全部标注"],["负反馈","负反馈"],["unflagged","非负反馈（含未识别）"],["非负反馈","仅已判非负反馈"],
- ["待核","负反馈标注待核"],["suspected","疑似异常待复核"],["未识别","未识别"]
-];
+const catalogDecisionOptions=[["","全部对话"],["负反馈","负反馈"],["other","其余对话"]];
 function renderCatalogStatus(rows){
  const select=$("catalog-decision"),current=select.value;
+ const active=catalogDecisionOptions.some(([key])=>key===current)?current:"";
  const counts=new Map(catalogDecisionOptions.map(([key])=>[key,rows.filter(row=>matchesDecisionFilter(row,key)).length]));
- const selected=counts.get(current)||0;
  select.replaceChildren(...catalogDecisionOptions.map(([key,label])=>option(key,label+"（"+num(counts.get(key))+"）")));
- select.value=current;
+ select.value=active;
  const actions=$("catalog-status-actions");actions.replaceChildren();
- let message="当前筛选 "+num(selected)+" 条。";
- if(current==="待核"){
-  message+=selected?"这些事件已标为负反馈待核。":"这个范围还没有标为「负反馈标注待核」的事件。业务分类待核统计的是业务主题或分类环节。";
- }else if(current==="非负反馈"&&!selected){
-  message+="这个范围还没有明确标为非负反馈的事件。"+(counts.get("未识别")?"有 "+num(counts.get("未识别"))+" 条仍为未识别。":"");
- }else if(current==="suspected"){
-  message+="疑似异常仍需人工复核，保留其原始标注。";
- }else if(current==="unflagged"){
-  message+="包含已判非负反馈和未识别的事件。";
- }
- text("catalog-status-note",message);
- if(!selected&&current){
-  const suggestions=[];
-  if(current==="待核"&&counts.get("suspected"))suggestions.push(["suspected","查看疑似异常"]);
-  if(current==="非负反馈"&&counts.get("unflagged"))suggestions.push(["unflagged","查看非负反馈（含未识别）"]);
-  suggestions.push(["","查看全部标注"]);
-  for(const [value,name] of suggestions){
-   const b=el("button",name,"btn business-small");b.type="button";b.addEventListener("click",()=>{select.value=value;lookupPage=1;renderBusiness()});actions.append(b);
-  }
+ const count=counts.get(active);
+ const suffix=active==="other"?" 包含未明确标为负反馈的记录。":"";
+ text("catalog-status-note","当前筛选 "+num(count)+" 条。"+suffix);
+ if(!count&&active){
+  const b=el("button","查看全部对话","btn business-small");b.type="button";
+  b.addEventListener("click",()=>{select.value="";lookupPage=1;renderBusiness()});actions.append(b);
  }
 }
 function classifyTag(row){
@@ -1442,20 +1429,40 @@ function feedbackText(row){
  const withEvidence=feedbackSnapshotEvidence(row);
  return String(withEvidence["外部证据摘要"]||"");
 }
+const FEEDBACK_REVIEW_LIMIT=20;
+function feedbackSuggested(row){
+ return !feedbackHumanReviewed(row)&&(decision(row)==="待核"||matchesDecisionFilter(row,"suspected"));
+}
+function feedbackReviewPriority(row){
+ const domain=getBusiness(row,0),intent=row["主意图"],code=row["校对业务分类代码"]||row["业务分类代码"]||"";
+ let priority=row["学习建议"]==="负反馈"?4:0;
+ if(decision(row)==="待核")priority+=2;
+ if(["交易与收款","财务结算与报表"].includes(domain))priority+=3;
+ if(["D02","D03","F08"].includes(code))priority+=2;
+ if(intent==="疑似异常待复核")priority+=1;
+ return priority;
+}
 function renderFeedbackList(data,rows){
  const annotate=feedbackTab==="annotate";
  const keyword=$("feedback-search").value.trim().toLocaleLowerCase();
- const pending=$("feedback-pending").checked;
- const matches=rows.filter(row=>{
-  if(!annotate&&decision(row)!=="负反馈"||annotate&&pending&&feedbackHumanReviewed(row))return false;
+ const mode=$("feedback-pending").value||"priority";
+ const scoped=rows.filter(row=>{
+  if(!annotate&&decision(row)!=="负反馈")return false;
   return !keyword||[row["事件ID"],...catalogPath(row),row["主意图"],row["学习建议"],feedbackText(row)].join(" ").toLocaleLowerCase().includes(keyword);
  });
+ const suggested=annotate?scoped.filter(feedbackSuggested):[];
+ const ordered=mode==="priority"||mode==="suggested"?[...suggested].sort((a,b)=>feedbackReviewPriority(b)-feedbackReviewPriority(a)||dateOf(b).localeCompare(dateOf(a))||String(a["事件ID"]).localeCompare(String(b["事件ID"]))):[];
+ const matches=!annotate||mode==="all"?scoped:mode==="reviewed"?scoped.filter(feedbackHumanReviewed):mode==="suggested"?ordered:ordered.slice(0,FEEDBACK_REVIEW_LIMIT);
  const size=12,pages=Math.max(1,Math.ceil(matches.length/size));
  feedbackPage=Math.max(1,Math.min(feedbackPage,pages));
  const visible=matches.slice((feedbackPage-1)*size,feedbackPage*size);
  if(annotate&&!matches.some(r=>r["事件ID"]===feedbackSelected))feedbackSelected=visible[0]?.["事件ID"]||"";
  text("feedback-list-title",annotate?"负反馈标注台":"负反馈明细");
- text("feedback-list-note",annotate?"可标注全部事件，包括尚未识别和待核的对话。":"这里只显示已经标为负反馈的事件。");
+ text("feedback-list-note",annotate?mode==="priority"
+  ?"复核可按需进行。当前优先显示 "+num(matches.length)+" 条，主要关注支付、资金和明确业务异常线索。"
+  :mode==="suggested"?"疑似异常或待核仅作为可选复核线索，不影响已有初筛结果。"
+  :mode==="reviewed"?"显示已有人工结论的事件。"
+  :"可按需标注任意对话。":"这里只显示已经标为负反馈的事件。");
  text("feedback-list-count",num(matches.length)+" 条事件");
  text("feedback-list-page",feedbackPage+" / "+pages);
  $("feedback-list-prev").disabled=feedbackPage===1;$("feedback-list-next").disabled=feedbackPage===pages;
@@ -1478,7 +1485,7 @@ function renderFeedbackList(data,rows){
   if(annotate&&row["事件ID"]===feedbackSelected)tr.className="feedback-selected";
   tr.append(id,info,state,desc);return tr;
  }));
- if(!visible.length){const tr=el("tr"),td=el("td","没有符合当前筛选的事件。","empty");td.colSpan=4;tr.append(td);body.append(tr)}
+ if(!visible.length){const tr=el("tr"),td=el("td",annotate&&mode==="priority"?"当前范围没有优先复核项。可改选「全部对话」查看其他事件。":"没有符合当前筛选的事件。","empty");td.colSpan=4;tr.append(td);body.append(tr)}
  if(annotate){
   renderFeedbackAnnotation(matches.find(row=>row["事件ID"]===feedbackSelected));
   renderFeedbackRules();
