@@ -71,7 +71,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="business-note-panel"><p id="business-note" class="muted"></p><button class="btn primary" id="business-open" type="button">查看明细</button></div>
 <div class="catalog-filterline">
 <label>数据范围 <select class="field" id="catalog-source" aria-label="选择分类数据范围"></select></label>
-<label>负反馈标注 <select class="field" id="catalog-decision" aria-label="按负反馈标注筛选"><option value="">全部标注</option><option>负反馈</option><option>非负反馈</option><option>待核</option><option>未识别</option></select></label>
+<label>负反馈标注 <select class="field" id="catalog-decision" aria-label="按负反馈标注筛选"><option value="">全部标注</option><option>负反馈</option><option value="unflagged">非负反馈（含未识别）</option><option value="非负反馈">仅已判非负反馈</option><option>待核</option><option>未识别</option></select></label>
 </div><div class="metrics" id="business-kpis"></div>
 <section class="panel catalog-controls" aria-label="查询三级分类">
 <label><span id="lookup-label-1">一级业务分类</span><select class="field" id="catalog-l1"></select></label>
@@ -107,7 +107,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <section class="panel queue" id="queue" hidden><div class="panel-head"><div><h2>事件校对</h2><span class="muted">打开事件可核对证据并修订分类</span></div><button class="btn subtle" id="to-reviews" type="button">查看全部</button></div>
 <div class="filters" id="filters"><div class="group-banner" id="business-banner" hidden><span id="business-filter-label"></span><button type="button" class="btn" id="business-clear">清除业务筛选</button></div><div class="group-banner" id="group-banner" hidden><span id="group-label"></span><button type="button" class="btn" id="clear-group">清除群筛选</button></div>
 <input class="field search" id="query" type="search" placeholder="搜索事件 ID、摘要、关键词或原表行号" aria-label="搜索事件">
-<select class="field" id="decision-filter" aria-label="筛选判定"><option value="">全部判定</option><option>负反馈</option><option>非负反馈</option><option>待核</option><option>未识别</option></select>
+<select class="field" id="decision-filter" aria-label="筛选判定"><option value="">全部判定</option><option>负反馈</option><option value="unflagged">非负反馈（含未识别）</option><option value="非负反馈">仅已判非负反馈</option><option>待核</option><option>未识别</option></select>
 <select class="field" id="class-filter" aria-label="筛选业务一级"><option value="">全部业务一级</option></select>
 <select class="field" id="review-filter" aria-label="筛选校对状态"><option value="">全部校对状态</option><option>待校对</option><option>已校对</option></select>
 </div>
@@ -170,6 +170,12 @@ function pill(t,style){return el("span",t,"pill "+style)}
 function toast(message){text("toast",message);$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3400)}
 function dateOf(row){return (row["首条时间"]||"").match(/^\d{4}-\d{2}-\d{2}/)?.[0]||""}
 function decision(row){if(row["最终判定"])return row["最终判定"];return ["是","负反馈","TRUE","1"].includes(row["负反馈初判"])?"负反馈":["否","非负反馈"].includes(row["负反馈初判"])?"非负反馈":row["负反馈初判"]==="待核"?"待核":"未识别"}
+function matchesDecisionFilter(row,filter){
+ if(!filter)return true;
+ const status=decision(row);
+ if(filter==="unflagged")return status==="非负反馈"||status==="未识别";
+ return status===filter;
+}
 function reviewed(row){return row["工作台校对状态"]==="已校对"}
 function openStore(){
  return new Promise((resolve,reject)=>{
@@ -309,7 +315,7 @@ function filterRows(){
  const query=$("query").value.trim().toLocaleLowerCase(),d=$("decision-filter").value,c=$("class-filter").value,review=$("review-filter").value;
  return source.rows.filter(r=>{
   if(!inScope(r)||scope.group&&r["会话代号"]!==scope.group||view==="reviews"&&!matchesBusiness(r))return false;
-  if(d&&decision(r)!==d||c&&getBusiness(r,0)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
+  if(!matchesDecisionFilter(r,d)||c&&getBusiness(r,0)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
   if(!query)return true;
   const qFields=["事件ID","会话代号","业务主题","外部证据摘要","关键词或证据","外部消息原表行号","负反馈证据行号","相关回复候选行号","判断依据","校对说明","人工修订"];
   return [...[...qFields,...BUSINESS_FIELDS,"主意图","业务分类代码"].map(k=>r[k]),...catalogPath(r)].join(" ").toLocaleLowerCase().includes(query);
@@ -916,8 +922,7 @@ function businessImported(){
 }
 const scopeBusinessRows=()=>businessImported()?source.rows:catalogRows;
 function classifyTag(row){
- const filter=$("catalog-decision").value;
- return !filter||decision(row)===filter;
+ return matchesDecisionFilter(row,$("catalog-decision").value);
 }
 function renderCatalogSource(){
  const control=$("catalog-source");
@@ -973,7 +978,7 @@ function renderBusinessEvents(){
  const q=$("catalog-query").value.trim().toLocaleLowerCase(), d=$("catalog-decision").value;
  const rows=scopeBusinessRows().filter(row=>{
   if(!inScope(row)||!underPath(catalogPath(row),businessPath))return false;
-  if(lookupIntent&&row["主意图"]!==lookupIntent||d&&decision(row)!==d)return false;
+  if(lookupIntent&&row["主意图"]!==lookupIntent||!matchesDecisionFilter(row,d))return false;
   if(!q)return true;
   return [row["事件ID"],...catalogPath(row),row["校对业务分类代码"]||row["业务分类代码"],row["主意图"],row["业务关键词"],row["业务证据行号"],row["外部证据摘要"]].map(v=>v||"").join(" ").toLocaleLowerCase().includes(q)
  });
