@@ -42,6 +42,9 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 .catalog-definition{margin-bottom:14px}.catalog-definition p{margin:6px 0 0}.catalog-leaf{font-weight:650}.catalog-details{margin-top:17px;scroll-margin-top:15px}
 .catalog-details input.search{flex-basis:290px}.catalog-details th:nth-child(2){min-width:180px}.catalog-details .summary-text{max-width:300px}
 @media(max-width:630px){.catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.catalog-modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.catalog-modes .btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}.catalog-modes .btn[aria-pressed="false"]{background:#fff;color:var(--blue-dark)}
+.negative-lens .catalog-negative-count{display:none}.catalog-index-hint{font-size:14px;margin:0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -63,7 +66,11 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <section class="panel"><div class="panel-head"><h2>事件趋势</h2><div class="trend-control"><div class="legend"><span>全部事件</span><span>负反馈</span></div><select id="trend-period" class="field" aria-label="趋势粒度"><option value="auto">自动粒度</option><option value="day">按天</option><option value="week">按周</option><option value="month">按月</option></select></div></div><div id="trend" class="trend"></div></section>
 <section class="panel"><div class="panel-head"><h2>一级分类分布</h2><span class="muted">负反馈事件</span></div><div id="mix" class="mix"></div></section>
 </div><div class="ranks"><section class="panel" id="rank-topic"></section><section class="panel" id="rank-l2"></section><section class="panel" id="rank-l3"></section></div></section>
-<section id="business" class="business-overview" aria-label="全量对话业务分类">
+<section id="business" class="business-overview" aria-label="全量对话与负反馈分类">
+<div class="catalog-modes" role="group" aria-label="分类视角">
+ <button class="btn" id="catalog-business-mode" type="button" aria-pressed="true">全部对话 · 业务分类</button>
+ <button class="btn" id="catalog-negative-mode" type="button" aria-pressed="false">负反馈 · 归因分类</button>
+</div>
 <div class="business-note-panel"><p id="business-note" class="muted"></p><button class="btn primary" id="business-open" type="button">导入逐条明细</button></div>
 <div class="metrics" id="business-kpis"></div>
 <section class="panel catalog-controls" aria-label="查询三级分类">
@@ -76,7 +83,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="business-layout">
 <section class="panel queue"><div class="panel-head"><div><h2 id="business-level">一级业务域</h2><p class="muted">点击分类名称查看下一级。占比以当前层的事件数为分母。</p></div></div>
 <div class="actions business-scope" id="business-steps" aria-label="当前分类路径"></div>
-<div class="table-scroll"><table class="business-table"><thead><tr><th scope="col">业务分类</th><th scope="col">事件数</th><th scope="col">占比</th><th scope="col">负反馈</th><th scope="col">查看</th></tr></thead><tbody id="business-body"></tbody></table></div></section>
+<div class="table-scroll"><table class="business-table"><thead><tr><th scope="col">业务分类</th><th scope="col">事件数</th><th scope="col">占比</th><th scope="col" class="catalog-negative-count">负反馈</th><th scope="col">查看</th></tr></thead><tbody id="business-body"></tbody></table></div></section>
 <section class="panel"><div class="panel-head"><h2>主意图分布</h2></div><div id="business-intent"></div></section>
 </div>
 <section class="panel queue catalog-details" id="business-events" aria-label="对话明细">
@@ -86,7 +93,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
  <select class="field" id="catalog-decision" aria-label="筛选负反馈判定"><option value="">全部判定</option><option>负反馈</option><option>未识别</option><option>待核</option><option>非负反馈</option></select>
  <div class="group-banner" id="catalog-intent-pill" hidden><span id="catalog-intent-label"></span><button class="btn business-small" id="catalog-clear-intent" type="button">清除意图筛选</button></div>
 </div>
-<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">业务分类路径</th><th scope="col">主意图</th><th scope="col">负反馈判定</th><th scope="col">证据或分类状态</th></tr></thead><tbody id="catalog-events-body"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col" id="catalog-path-heading">业务分类路径</th><th scope="col">主意图</th><th scope="col">负反馈判定</th><th scope="col">证据或分类状态</th></tr></thead><tbody id="catalog-events-body"></tbody></table></div>
 <div class="pager"><span id="catalog-results"></span><div class="actions"><button class="btn" id="catalog-prev" type="button">上一页</button><span id="catalog-page"></span><button class="btn" id="catalog-next" type="button">下一页</button></div></div>
 </section>
 </section>
@@ -843,7 +850,7 @@ const unknownLabels=["未标注业务","未标注流程","未标注类别"];
 const getBusiness=(row,level)=>row[BUSINESS_FIELDS[level]]||unknownLabels[level];
 const businessImported=()=>!source.demo&&source.rows.some(row=>BUSINESS_FIELDS.some(key=>row[key]));
 function businessData(){
- return scopeBusinessRows().filter(inScope).map(r=>({path:catalogPath(r),intent:r["主意图"]||"意图待核",quality:r["业务分类状态"]||"未标注",n:1,neg:decision(r)==="负反馈"?1:0}));
+ return scopeBusinessRows().filter(r=>inScope(r)&&catalogEligible(r)).map(r=>({path:lookupPath(r),intent:r["主意图"]||"意图待核",quality:r["业务分类状态"]||"未标注",n:1,neg:decision(r)==="负反馈"?1:0}));
 }
 function summarizeBusiness(rows,get){
  const buckets=new Map();
@@ -858,32 +865,49 @@ function showBusinessEvents(path,intent=""){chooseBusiness(path,intent,true)}
 function renderBusiness(){
  const data=businessData(), all=data.reduce((sum,r)=>sum+r.n,0);
  const present=businessImported();
+ const negativesInScope=scopeBusinessRows().filter(r=>inScope(r)&&decision(r)==="负反馈").length;
+ const allInScope=scopeBusinessRows().filter(inScope).length;
+ const pendingAttribution=data.reduce((n,row)=>n+(row.path[0]==="一级归因待核"?row.n:0),0);
+ $("catalog-business-mode").setAttribute("aria-pressed",String(!negativeLens));
+ $("catalog-negative-mode").setAttribute("aria-pressed",String(negativeLens));
+ text("catalog-negative-mode","负反馈 · 归因分类（"+num(negativesInScope)+"）");
+ $("business").className="business-overview"+(negativeLens?" negative-lens":"");
+ $("catalog-decision").hidden=negativeLens;
+ text("catalog-path-heading",negativeLens?"负反馈归因路径":"业务分类路径");
  const q=new Map(summarizeBusiness(data,r=>r.quality).map(x=>[x.name,x.n]));
  const countConcrete=(q.get("明确匹配")||0)+(q.get("初步匹配")||0);
  const topicsPending=(q.get("待核")||0)+(q.get("未标注")||0);
  text("dataset",present?source.name:"2026 年 11 月 1 日至 30 日 · 全量分类 V1.0");
  text("mode",present?"本地分类批次":"11 月分类快照");$("mode").className="pill "+(present?"done":"demo");
  text("business-note",present?"分类筛选会同步更新下方对话。点击事件 ID 查看证据或校对。":"当前显示 11 月分类索引。可直接查每个事件的分类；导入本地明细可查看原话和证据行号。");
- $("business-open").textContent="查看全部事件";
- $("business-kpis").replaceChildren(...[
+ $("business-open").textContent=negativeLens?"查看全部负反馈事件":"查看全部事件";
+ const metricRows=negativeLens?[
+  ["负反馈事件",num(all),"当前日期及聊天类型"],
+  ["已归入五类",num(all-pendingAttribution),"按当前归因统计"],
+  ["一级归因待核",num(pendingAttribution),"保留为负反馈"],
+  ["负反馈占比",allInScope?(all/allInScope*100).toFixed(2)+"%":"—","分母为全部对话事件"]
+ ]:[
+  
   ["全部对话事件",all,"当前筛选范围"],
   ["具体三级分类",countConcrete,"明确匹配或初步匹配"],
   ["环节待核",q.get("环节待核")||0,"已识别业务域"],
   ["主题待核",topicsPending,"证据不足或未标注"]
- ].map(([name,n,tip],i)=>{
-  const card=el("section","","metric"+(i===0?" rate":""));card.append(el("div",name,"metric-head"),el("strong",num(n)),el("small",tip));return card
+ ];
+ $("business-kpis").replaceChildren(...metricRows.map(([name,n,tip],i)=>{
+  const card=el("section","","metric"+(i===0?" rate":""));card.append(el("div",name,"metric-head"),el("strong",typeof n==="number"?num(n):n),el("small",tip));return card
  }));
  const level=Math.min(2,businessPath.length),matching=data.filter(r=>businessPath.every((v,i)=>r.path[i]===v));
- text("business-level",["一级业务域","二级流程","三级事项"][level]);
+ text("business-level",(negativeLens?["一级负反馈归因","二级负反馈分类","三级负反馈分类"]:["一级业务域","二级流程","三级事项"])[level]);
  const steps=$("business-steps");steps.replaceChildren();
  if(businessPath.length){
   for(let i=0;i<businessPath.length;i++){
-   const label=i===0?"所有业务":businessPath[i-1];
+   const label=i===0?(negativeLens?"全部归因":"所有业务"):businessPath[i-1];
    const b=el("button",label,"btn");b.type="button";b.addEventListener("click",()=>chooseBusiness(businessPath.slice(0,i)));steps.append(b)
   }
   steps.append(el("span",businessPath.at(-1),"pill demo"));
  }
  const matchedTotal=matching.reduce((sum,r)=>sum+r.n,0), stats=summarizeBusiness(matching,r=>r.path[level]);
+ if(negativeLens)for(const path of availableNegativePaths()){const name=path[level];if(name&&underPath(path,businessPath)&&!stats.some(s=>s.name===name))stats.push({name,n:0,neg:0})}
  const max=Math.max(1,...stats.map(r=>r.n));
  const entries=stats.map(s=>{
   const tr=el("tr"), name=el("td"), b=el("button",s.name,"event-button"), at=[...businessPath.slice(0,level),s.name];
@@ -892,10 +916,10 @@ function renderBusiness(){
   name.append(b);
   const volume=el("td"),bar=el("div","","business-bar"),fill=el("i");fill.style.width=(s.n/max*100)+"%";bar.append(fill);volume.append(el("span",num(s.n)),bar);
   const action=el("td"),a=el("button","明细","btn business-small");a.type="button";a.setAttribute("aria-label",s.name+"事件明细");a.addEventListener("click",()=>showBusinessEvents(at));action.append(a);
-  tr.append(name,volume,el("td",(s.n/matchedTotal*100).toFixed(2)+"%"),el("td",num(s.neg)),action);
+  tr.append(name,volume,el("td",matchedTotal?(s.n/matchedTotal*100).toFixed(2)+"%":"—"),el("td",num(s.neg),"catalog-negative-count"),action);
   return tr;
  });
- if(!entries.length){const tr=el("tr"),td=el("td","当前日期或类型没有事件。","empty");td.colSpan=5;tr.append(td);entries.push(tr)}
+ if(!entries.length){const tr=el("tr"),td=el("td","当前日期或类型没有事件。","empty");td.colSpan=negativeLens?4:5;tr.append(td);entries.push(tr)}
  $("business-body").replaceChildren(...entries);
  const intents=summarizeBusiness(matching,r=>r.intent);
  $("business-intent").replaceChildren(...intents.map(r=>{
@@ -915,7 +939,29 @@ function wireBusiness(){
  $("business-clear").addEventListener("click",()=>{businessFilter=null;page=1;renderQueue()});
 }
 
+const negativeCatalogPaths=[["一级归因待核","优惠权益","业务异常待定"],["一级归因待核","会员储值","业务异常待定"],["一级归因待核","发票","业务异常待定"],["一级归因待核","客服服务","业务异常待定"],["一级归因待核","导出查询","业务异常待定"],["一级归因待核","红冲换开","业务异常待定"],["一级归因待核","红冲换开","旧系统记录与票据关联待核"],["一级归因待核","订单支付","业务异常待定"],["一级归因待核","设备打印","业务异常待定"],["一级归因待核","设备连接","业务异常待定"],["一级归因待核","账号权限","业务异常待定"],["一级归因待核","门店配置","业务异常待定"],["产品问题","功能不全或流程不便","优惠、券或积分结果异常"],["产品问题","功能不全或流程不便","出单或打印功能异常"],["产品问题","功能不全或流程不便","开具失败或应开未开"],["产品问题","功能不全或流程不便","开卡／充值／会员资产受阻"],["产品问题","功能结果异常","优惠、券或积分结果异常"],["产品问题","功能结果异常","出单或打印功能异常"],["产品问题","功能结果异常","到账或结算金额异常"],["产品问题","功能结果异常","开具处理中超时"],["产品问题","功能结果异常","开具失败或应开未开"],["产品问题","功能结果异常","开卡／充值／会员资产受阻"],["产品问题","功能结果异常","开票入口未出现"],["产品问题","功能结果异常","开票记录或状态异常"],["产品问题","功能结果异常","支付／消单／退款状态异常"],["产品问题","功能结果异常","收票或发票格式受阻"],["产品问题","功能结果异常","查询或导出受限"],["产品问题","功能结果异常","油价、配置或库存结果异常"],["产品问题","功能结果异常","流程或业务结果异常"],["产品问题","功能结果异常","班结或报表统计差异"],["产品问题","功能结果异常","登录／权限／页面受阻"],["产品问题","功能结果异常","红冲／作废／换开受阻"],["产品问题","功能结果异常","连接或数据采集异常"],["产品问题","功能缺失或范围限制","开具失败或应开未开"],["产品问题","功能缺失或范围限制","支付／消单／退款状态异常"],["产品问题","功能缺失或范围限制","红冲／作废／换开受阻"],["客服问题","服务时效与接续","响应慢或无人响应"],["硬件问题","前场与采集设备","连接／采集无响应"],["硬件问题","小票与外设","打印／外设无响应"],["硬件问题","收银终端","终端卡顿／崩溃／启动异常"],["硬件问题","收银终端","连接／采集无响应"],["第三方问题","支付宝","支付宝支付后开票异常"],["第三方问题","税务平台","税局开票额度不足"]];
+const negativeCatalogById=new Map([[3,27],[4,24],[8,16],[10,17],[11,29],[12,16],[22,20],[25,16],[28,23],[31,29],[36,16],[40,36],[44,3],[46,20],[47,19],[49,20],[50,20],[51,36],[77,16],[83,30],[84,37],[102,23],[104,24],[107,24],[113,16],[120,20],[126,25],[138,16],[144,19],[151,16],[174,19],[177,24],[184,31],[192,26],[199,30],[203,31],[204,3],[206,20],[207,20],[211,20],[214,20],[222,24],[228,16],[230,31],[239,24],[243,36],[247,16],[248,32],[250,32],[251,24],[252,26],[253,21],[254,24],[261,29],[264,11],[275,32],[277,20],[278,19],[285,20],[292,24],[293,20],[296,2],[297,30],[300,20],[303,28],[305,20],[308,16],[315,17],[319,31],[321,3],[323,28],[324,20],[325,20],[329,19],[331,31],[332,20],[334,20],[336,17],[337,21],[340,31],[341,31],[354,19],[355,3],[359,19],[361,40],[363,31],[364,19],[366,31],[371,20],[373,24],[376,20],[379,11],[383,19],[384,20],[385,19],[388,20],[393,31],[396,16],[397,25],[399,20],[400,16],[403,20],[414,20],[417,18],[418,20],[420,20],[427,20],[430,19],[432,20],[433,23],[439,20],[446,20],[447,27],[455,31],[456,20],[461,20],[462,20],[471,21],[473,24],[474,27],[475,24],[479,23],[481,25],[485,20],[491,20],[492,20],[496,20],[497,20],[498,16],[500,20],[501,16],[502,19],[503,20],[504,21],[507,20],[523,24],[535,3],[541,18],[542,25],[554,25],[556,25],[558,24],[561,20],[563,20],[566,31],[568,20],[572,24],[575,20],[578,20],[582,20],[592,2],[595,3],[603,20],[605,20],[607,3],[608,31],[609,19],[610,19],[611,29],[613,20],[618,16],[619,23],[623,32],[630,20],[643,16],[646,25],[650,20],[657,24],[661,20],[664,13],[669,18],[673,20],[685,19],[686,19],[690,20],[692,30],[695,16],[703,17],[706,17],[707,19],[714,2],[715,20],[720,20],[721,20],[730,24],[731,24],[734,20],[745,19],[751,16],[752,20],[753,20],[760,19],[761,19],[791,19],[794,19],[800,36],[801,20],[808,19],[809,20],[811,20],[815,16],[816,20],[835,20],[837,20],[839,31],[840,29],[842,31],[846,24],[848,20],[851,20],[856,24],[857,20],[860,20],[861,19],[862,32],[864,16],[867,25],[871,25],[874,19],[886,24],[887,24],[889,25],[890,19],[894,21],[897,19],[902,24],[905,20],[910,24],[911,29],[915,27],[923,24],[925,20],[926,20],[927,24],[929,17],[930,17],[932,20],[943,29],[946,29],[947,16],[951,16],[959,24],[961,19],[963,25],[964,24],[966,32],[971,20],[972,19],[978,16],[979,23],[980,24],[981,18],[983,20],[985,18],[986,31],[988,19],[992,19],[993,21],[995,19],[996,20],[1001,32],[1002,20],[1003,24],[1005,19],[1007,24],[1008,3],[1017,20],[1019,20],[1026,20],[1030,24],[1033,20],[1035,30],[1051,36],[1056,23],[1061,20],[1062,16],[1067,24],[1068,31],[1069,31],[1074,30],[1077,20],[1079,16],[1082,20],[1084,16],[1086,24],[1087,19],[1099,20],[1102,19],[1106,16],[1107,20],[1109,16],[1111,31],[1113,31],[1125,19],[1126,21],[1130,20],[1132,19],[1133,3],[1144,17],[1146,3],[1153,20],[1159,24],[1160,5],[1161,20],[1162,16],[1164,31],[1167,24],[1170,31],[1171,31],[1173,20],[1176,32],[1191,20],[1197,31],[1199,21],[1201,20],[1204,31],[1205,20],[1209,24],[1210,16],[1215,31],[1216,20],[1219,31],[1220,16],[1222,19],[1227,24],[1228,20],[1229,31],[1241,24],[1251,21],[1255,20],[1260,33],[1270,20],[1271,19],[1283,16],[1284,20],[1286,16],[1289,16],[1294,31],[1296,20],[1303,20],[1305,20],[1309,18],[1310,26],[1323,31],[1325,24],[1328,31],[1329,27],[1330,23],[1340,3],[1347,20],[1359,27],[1364,20],[1365,21],[1371,18],[1380,20],[1382,36],[1383,3],[1384,26],[1391,31],[1393,32],[1418,24],[1419,21],[1420,24],[1421,20],[1422,20],[1427,25],[1428,33],[1429,16],[1432,19],[1433,33],[1436,19],[1438,27],[1443,24],[1447,29],[1450,20],[1454,31],[1457,19],[1460,23],[1462,20],[1464,24],[1467,36],[1470,20],[1471,31],[1473,24],[1474,20],[1478,31],[1480,30],[1488,24],[1492,20],[1493,21],[1496,18],[1499,31],[1502,31],[1503,20],[1507,24],[1509,20],[1511,20],[1520,31],[1525,31],[1526,31],[1527,19],[1532,20],[1534,32],[1535,20],[1547,18],[1555,18],[1556,18],[1562,25],[1563,18],[1568,18],[1573,20],[1574,21],[1582,31],[1583,24],[1584,32],[1587,20],[1595,20],[1596,18],[1599,27],[1600,18],[1606,18],[1607,31],[1610,18],[1611,3],[1613,29],[1617,16],[1621,36],[1627,24],[1628,24],[1630,20],[1641,31],[1645,20],[1649,18],[1650,21],[1656,16],[1657,21],[1662,18],[1666,16],[1668,18],[1669,20],[1670,33],[1673,20],[1675,20],[1676,31],[1677,20],[1681,20],[1685,24],[1686,24],[1688,20],[1689,20],[1695,19],[1699,24],[1702,19],[1703,29],[1704,20],[1705,24],[1708,20],[1710,31],[1711,23],[1712,17],[1714,36],[1716,18],[1717,23],[1718,21],[1719,20],[1720,31],[1723,33],[1725,20],[1728,20],[1730,36],[1731,20],[1736,20],[1737,20],[1738,21],[1741,18],[1744,24],[1746,31],[1749,32],[1762,26],[1763,24],[1767,27],[1768,18],[1778,21],[1779,16],[1782,24],[1785,16],[1793,23],[1799,20],[1802,32],[1809,29],[1810,18],[1818,20],[1819,20],[1820,30],[1835,24],[1837,27],[1839,18],[1841,31],[1842,31],[1843,29],[1844,24],[1848,17],[1856,31],[1863,20],[1868,34],[1883,20],[1886,24],[1890,8],[1891,21],[1892,20],[1893,35],[1895,20],[1898,31],[1901,18],[1911,26],[1916,18],[1919,22],[1921,20],[1929,25],[1932,21],[1935,20],[1938,24],[1939,24],[1947,20],[1950,24],[1955,24],[1956,24],[1964,3],[1965,20],[1967,24],[1968,31],[1972,31],[1981,24],[1983,23],[1990,32],[1995,31],[1996,18],[1997,18],[2006,20],[2008,21],[2012,2],[2017,16],[2031,16],[2039,24],[2044,20],[2047,31],[2050,24],[2058,20],[2069,18],[2071,20],[2076,21],[2077,31],[2083,30],[2088,20],[2093,31],[2101,20],[2103,20],[2105,20],[2107,3],[2115,31],[2119,18],[2120,31],[2124,24],[2129,21],[2135,16],[2140,21],[2155,31],[2156,20],[2161,20],[2163,20],[2166,24],[2167,20],[2170,31],[2175,24],[2180,31],[2181,32],[2184,21],[2185,16],[2188,20],[2195,24],[2200,20],[2212,24],[2215,20],[2216,20],[2220,16],[2221,21],[2225,20],[2231,18],[2232,31],[2239,16],[2249,20],[2255,3],[2257,20],[2261,36],[2262,24],[2263,20],[2264,20],[2265,31],[2266,19],[2276,20],[2280,18],[2282,31],[2289,27],[2295,20],[2301,24],[2304,20],[2307,3],[2311,20],[2315,24],[2318,31],[2319,24],[2321,20],[2328,31],[2331,20],[2338,30],[2339,20],[2345,20],[2347,20],[2350,31],[2352,24],[2353,21],[2354,18],[2356,32],[2363,18],[2366,18],[2368,20],[2369,3],[2379,18],[2381,24],[2386,18],[2389,24],[2391,24],[2393,20],[2397,21],[2408,20],[2411,30],[2412,31],[2415,19],[2417,18],[2420,20],[2423,20],[2428,31],[2430,20],[2434,24],[2441,32],[2447,20],[2448,0],[2449,25],[2450,27],[2452,7],[2453,31],[2455,20],[2458,24],[2461,20],[2463,30],[2467,20],[2472,20],[2480,24],[2485,31],[2486,21],[2488,27],[2496,20],[2497,19],[2504,23],[2507,16],[2512,31],[2518,18],[2549,31],[2550,20],[2554,18],[2556,24],[2561,24],[2562,26],[2572,29],[2580,21],[2590,18],[2594,16],[2595,32],[2599,20],[2603,16],[2610,19],[2628,21],[2632,25],[2638,17],[2643,17],[2649,29],[2653,16],[2654,30],[2655,20],[2663,20],[2666,21],[2667,31],[2669,20],[2673,31],[2676,36],[2679,24],[2680,4],[2681,20],[2684,20],[2685,20],[2687,20],[2690,30],[2691,20],[2692,18],[2700,23],[2701,21],[2703,20],[2706,23],[2709,20],[2711,20],[2716,30],[2721,24],[2723,20],[2728,20],[2733,32],[2735,31],[2740,24],[2748,3],[2756,20],[2758,26],[2765,30],[2766,1],[2768,17],[2769,23],[2770,20],[2771,31],[2773,3],[2775,25],[2779,20],[2784,29],[2786,20],[2788,20],[2789,19],[2806,21],[2807,20],[2808,11],[2815,20],[2816,24],[2820,20],[2822,20],[2825,24],[2829,20],[2830,31],[2832,20],[2843,10],[2844,26],[2845,27],[2847,30],[2853,20],[2855,20],[2856,31],[2858,31],[2866,20],[2871,25],[2873,16],[2878,31],[2882,20],[2887,24],[2896,20],[2902,20],[2904,20],[2911,3],[2917,27],[2920,21],[2925,20],[2927,21],[2940,16],[2945,20],[2946,20],[2950,20],[2951,20],[2955,20],[2956,31],[2962,24],[2995,20],[3000,16],[3001,20],[3003,24],[3007,16],[3014,20],[3016,21],[3021,32],[3024,24],[3027,16],[3033,30],[3035,21],[3036,21],[3042,12],[3045,32],[3046,20],[3050,31],[3051,24],[3068,31],[3072,25],[3080,23],[3086,24],[3088,21],[3089,24],[3092,24],[3096,24],[3106,21],[3107,30],[3109,23],[3112,36],[3114,36],[3119,16],[3124,16],[3129,16],[3138,17],[3148,39],[3150,39],[3153,21],[3156,25],[3163,21],[3164,21],[3165,21],[3169,16],[3172,16],[3178,24],[3179,33],[3188,16],[3191,20],[3194,31],[3196,16],[3197,20],[3200,30],[3205,25],[3207,17],[3209,20],[3211,24],[3213,16],[3214,20],[3216,20],[3218,30],[3222,26],[3223,20],[3232,32],[3235,24],[3238,30],[3239,20],[3241,20],[3242,31],[3244,16],[3245,20],[3248,18],[3249,30],[3251,30],[3258,30],[3260,21],[3264,16],[3267,24],[3271,27],[3274,32],[3277,18],[3281,24],[3282,26],[3284,24],[3285,17],[3290,31],[3295,20],[3296,24],[3302,21],[3304,24],[3307,24],[3309,26],[3318,21],[3326,17],[3328,30],[3330,20],[3332,20],[3336,16],[3350,15],[3356,21],[3359,16],[3360,3],[3363,24],[3371,21],[3372,21],[3374,17],[3375,20],[3381,24],[3383,30],[3391,20],[3393,24],[3394,16],[3399,25],[3412,16],[3414,21],[3420,16],[3421,18],[3422,20],[3438,24],[3444,21],[3447,20],[3450,20],[3452,27],[3454,21],[3455,24],[3463,20],[3464,16],[3466,20],[3467,27],[3469,16],[3474,20],[3476,21],[3478,40],[3483,40],[3495,17],[3497,24],[3500,16],[3503,32],[3504,21],[3508,24],[3512,7],[3516,20],[3517,16],[3521,16],[3535,31],[3537,24],[3539,20],[3550,20],[3552,18],[3559,30],[3560,20],[3562,20],[3565,26],[3566,21],[3573,24],[3576,24],[3579,26],[3580,24],[3581,32],[3582,30],[3588,24],[3590,20],[3592,20],[3606,38],[3609,31],[3610,20],[3621,20],[3623,20],[3625,20],[3627,21],[3630,24],[3634,20],[3637,20],[3646,20],[3648,31],[3654,19],[3655,31],[3660,20],[3666,31],[3672,20],[3678,31],[3680,18],[3681,20],[3684,21],[3687,18],[3692,21],[3696,20],[3699,31],[3703,21],[3710,32],[3713,20],[3716,20],[3717,17],[3720,25],[3729,29],[3732,23],[3734,30],[3740,24],[3742,21],[3747,24],[3749,20],[3750,24],[3753,20],[3770,29],[3785,31],[3787,20],[3789,20],[3800,17],[3806,24],[3807,20],[3809,20],[3810,20],[3812,3],[3819,18],[3830,20],[3838,20],[3839,31],[3840,20],[3841,20],[3855,24],[3857,31],[3861,23],[3864,24],[3875,20],[3876,31],[3878,31],[3879,29],[3881,26],[3883,33],[3890,26],[3892,31],[3894,30],[3895,20],[3896,31],[3905,24],[3916,17],[3920,19],[3923,32],[3928,31],[3932,31],[3938,18],[3939,32],[3943,26],[3945,20],[3947,20],[3950,31],[3958,20],[3966,24],[3967,24],[3969,20],[3972,21],[3974,20],[3975,31],[3978,10],[3985,20],[3987,29],[3992,24],[3999,20],[4003,25],[4010,21],[4013,20],[4019,20],[4020,31],[4022,16],[4028,29],[4032,20],[4045,31],[4050,21],[4052,31],[4059,20],[4063,21],[4069,33],[4071,20],[4073,20],[4074,17],[4076,31],[4078,16],[4079,33],[4087,31],[4094,20],[4096,23],[4098,17],[4105,21],[4112,20],[4127,20],[4129,19],[4131,18],[4133,18],[4137,24],[4140,26],[4141,18],[4144,24],[4145,20],[4147,20],[4157,21],[4159,20],[4160,19],[4161,20],[4163,30],[4166,16],[4169,24],[4174,24],[4178,20],[4180,20],[4184,17],[4186,20],[4192,24],[4198,3],[4200,21],[4201,31],[4206,20],[4207,31],[4213,24],[4215,20],[4219,20],[4230,16],[4231,11],[4238,20],[4239,20],[4246,20],[4258,32],[4261,16],[4262,20],[4269,24],[4283,20],[4287,20],[4297,25],[4299,16],[4302,16],[4305,24],[4310,24],[4318,24],[4321,16],[4323,20],[4324,20],[4340,23],[4345,32],[4347,24],[4352,33],[4359,20],[4364,31],[4376,24],[4381,21],[4395,20],[4398,24],[4403,30],[4404,20],[4405,11],[4408,21],[4417,31],[4424,36],[4442,20],[4447,20],[4448,20],[4455,30],[4458,16],[4468,16],[4476,20],[4477,3],[4479,21],[4482,20],[4485,20],[4488,31],[4492,32],[4494,20],[4498,21],[4499,20],[4512,21],[4514,29],[4531,20],[4533,24],[4535,19],[4540,21],[4547,20],[4549,30],[4550,24],[4558,20],[4567,20],[4568,25],[4581,21],[4582,23],[4584,20],[4590,24],[4597,20],[4598,20],[4599,30],[4601,18],[4602,21],[4605,24],[4618,20],[4619,30],[4620,16],[4621,30],[4626,16],[4627,24],[4628,21],[4634,21],[4637,20],[4638,30],[4639,30],[4646,30],[4649,20],[4652,21],[4654,31],[4661,31],[4662,18],[4664,24],[4666,32],[4673,31],[4678,16],[4681,32],[4685,20],[4688,32],[4690,20],[4695,16],[4700,21],[4706,26],[4707,24],[4708,16],[4711,20],[4713,21],[4716,16],[4718,31],[4725,31],[4733,24],[4734,20],[4740,20],[4741,20],[4745,20],[4756,32],[4769,20],[4772,20],[4773,30],[4791,31],[4793,24],[4795,20],[4797,20],[4809,31],[4812,16],[4816,24],[4822,31],[4833,20],[4838,16],[4840,2],[4841,16],[4843,16],[4848,20],[4853,31],[4857,21],[4860,20],[4862,23],[4870,21],[4872,30],[4876,20],[4882,27],[4888,21],[4889,32],[4896,20],[4898,21],[4903,31],[4906,20],[4908,30],[4913,20],[4915,20],[4918,31],[4919,16],[4922,24],[4925,16],[4929,18],[4943,24],[4945,30],[4946,16],[4948,18],[4951,20],[4952,31],[4956,3],[4958,16],[4959,16],[4960,21],[4967,27],[4973,20],[4974,21],[4981,19],[4982,20],[4990,24],[4992,26],[4996,20],[4997,20],[4998,3],[5004,20],[5008,20],[5012,20],[5014,24],[5030,0],[5031,17],[5032,3],[5038,21],[5045,20],[5050,30],[5052,24],[5054,20],[5056,20],[5062,6],[5068,32],[5075,23],[5082,17],[5089,31],[5095,9],[5096,21],[5105,31],[5108,20],[5110,24],[5111,21],[5125,20],[5134,20],[5140,23],[5149,20],[5153,20],[5159,24],[5171,16],[5180,41],[5181,31],[5185,33],[5192,23],[5193,20],[5195,19],[5197,20],[5206,31],[5211,21],[5226,16],[5230,24],[5237,24],[5251,31],[5265,16],[5268,20],[5277,14],[5278,14],[5279,14],[5291,14],[5298,20],[5305,16],[5309,31],[5315,20],[5318,3],[5324,27],[5326,20],[5331,26],[5334,16],[5341,20],[5347,20],[5348,27],[5349,21],[5355,20],[5365,31],[5366,25],[5368,20],[5369,31],[5373,31],[5378,20],[5379,19],[5382,16],[5387,20],[5389,20],[5390,20],[5392,20],[5394,31],[5395,19],[5397,20],[5400,20],[5402,20],[5406,21],[5409,30],[5411,25],[5412,19],[5413,21],[5419,23],[5422,16],[5433,20],[5442,16],[5443,17],[5449,24],[5451,31],[5456,20],[5457,31],[5458,20],[5459,20],[5460,25],[5461,31],[5462,20],[5466,20],[5467,20],[5471,17],[5473,24],[5474,26],[5475,20],[5481,24],[5484,20],[5487,31],[5492,20],[5499,23],[5500,16],[5503,17],[5504,21],[5506,24],[5509,3],[5510,20],[5517,20],[5519,31],[5520,24],[5523,16],[5524,20],[5529,20],[5535,20],[5536,16],[5537,16],[5539,31],[5541,3],[5552,20],[5556,30],[5557,16],[5558,21],[5560,24],[5561,32],[5564,20],[5568,20],[5570,20],[5573,20],[5577,16],[5582,3],[5583,24],[5589,20],[5590,21],[5594,20],[5599,30],[5601,24],[5603,24],[5609,21],[5615,24],[5616,20],[5617,20],[5619,42],[5624,20],[5628,16],[5633,20],[5636,31],[5637,24],[5639,31],[5642,20],[5644,29],[5646,16],[5650,20],[5656,21],[5659,24],[5663,20],[5664,20],[5668,20],[5675,20],[5681,20],[5684,21],[5687,31],[5693,20],[5695,23],[5705,20],[5706,39],[5707,24],[5708,20],[5709,24],[5710,24],[5714,20],[5716,32],[5722,16],[5723,3],[5731,20],[5736,19],[5742,31],[5744,23],[5748,27],[5758,20],[5763,24],[5765,31],[5772,23],[5776,20],[5779,24],[5781,20],[5782,31],[5785,20],[5787,21],[5788,30],[5791,20],[5794,20],[5801,31],[5803,20],[5807,23],[5813,20],[5814,17],[5822,30],[5825,20],[5826,20],[5827,21],[5831,21],[5833,31],[5834,23],[5835,20],[5836,20],[5837,31],[5840,20],[5842,20],[5849,31],[5859,20],[5860,32],[5864,21],[5867,3],[5869,31],[5872,30],[5876,18],[5877,20],[5879,20],[5881,20],[5882,20],[5885,20],[5886,31],[5888,20],[5889,24],[5893,32],[5894,16],[5895,31],[5896,32],[5897,20],[5899,20],[5903,31],[5909,20],[5917,31],[5918,20],[5920,36],[5921,20],[5925,25],[5926,23],[5927,31],[5928,23],[5929,5],[5930,24],[5931,19],[5932,20],[5933,20],[5936,31],[5939,21],[5941,19],[5945,20],[5948,20],[5949,31],[5950,23],[5952,31],[5957,31],[5959,0],[5961,24],[5964,24],[5970,27],[5971,32],[5973,24],[5977,32],[5980,39],[5983,25],[5985,33],[5986,31],[5987,3],[5990,24],[5991,20],[5992,23],[5993,20]]);
+for(const row of catalogRows){
+ const i=negativeCatalogById.get(Number(row["事件ID"].slice(1)));
+ if(i!==undefined)["一级分类","二级分类","三级分类"].forEach((key,level)=>{row[key]=negativeCatalogPaths[i][level]});
+}
 const scopeBusinessRows=()=>businessImported()?source.rows:catalogRows;
+let negativeLens=false;
+const negativePath=row=>[category(row)||"一级归因待核",category(row,2)||"二级归因待核",category(row,3)||"三级归因待核"];
+const lookupPath=row=>negativeLens?negativePath(row):catalogPath(row);
+const catalogEligible=row=>!negativeLens||decision(row)==="负反馈";
+function availableNegativePaths(){
+ const bugNames=[["BUG","支付与订单","回调并发覆盖"],["BUG","支付与订单","状态机错误"],["BUG","票务","状态同步缺陷"],["BUG","票务","字段校验错误"],["BUG","报表与权益","漏算或重复计数"],["BUG","报表与权益","扣减逻辑缺陷"]];
+ return [...CATEGORIES.map(name=>[name]),...bugNames,...negativeCatalogPaths.map(r=>r.map((v,i)=>v||["一级归因待核","二级归因待核","三级归因待核"][i])),...scopeBusinessRows().filter(r=>decision(r)==="负反馈").map(negativePath)];
+}
+const negativeDefinitions={
+ "客服问题":"有具体回应迟延、配置差错或人员交接问题。查看请求、回复、承诺或操作依据。",
+ "产品问题":"业务功能缺失、流程受限或功能结果异常。若仅有现象，具体根因仍需核对。",
+ "硬件问题":"有终端、采集器或外设故障现象。卡死、黑屏、无信号等需要关联到设备。",
+ "第三方问题":"有关联回复、错误回执或平台告知，证据指向第三方异常或能力限制。",
+ "BUG":"需要可信技术确认或代码缺陷证据。用户提到 BUG 时先核查实际异常。",
+ "一级归因待核":"负反馈已成立，现有证据不足以确定一级原因。"
+};
 let lookupPage=1, lookupIntent="";
 const catalogPath=row=>BUSINESS_FIELDS.map((_,i)=>getBusiness(row,i));
 const underPath=(path,prefix)=>prefix.every((value,i)=>path[i]===value);
@@ -924,17 +970,25 @@ function chooseBusiness(path,intent="",scroll=false){
  if(scroll)$("business-events").scrollIntoView({block:"start",behavior:"smooth"});
 }
 function renderSelectors(){
- const paths=[...catalogRules.map(r=>r.slice(1,4)),...scopeBusinessRows().map(catalogPath)];
+ const paths=negativeLens
+  ? availableNegativePaths()
+  : [...catalogRules.map(r=>r.slice(1,4)),...scopeBusinessRows().map(catalogPath)];
  for(let i=0;i<3;i++){
   const select=$("catalog-l"+(i+1));
-  const labels=[...new Set(paths.filter(p=>underPath(p,businessPath.slice(0,i))).map(p=>p[i]))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
+  const labels=[...new Set(paths.filter(p=>underPath(p,businessPath.slice(0,i))).map(p=>p[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
   const label=["全部一级分类","全部二级分类","全部三级分类"][i];
   select.replaceChildren(option("",label),...labels.map(k=>option(k)));
   select.value=businessPath[i]||"";
-  select.disabled=i>businessPath.length;
+  select.disabled=i>businessPath.length||!labels.length;
  }
- const rule=businessPath.length===3?catalogRules.find(r=>underPath(r.slice(1,4),businessPath)):null;
- $("catalog-definition").hidden=!rule;
+ const rule=!negativeLens&&businessPath.length===3?catalogRules.find(r=>underPath(r.slice(1,4),businessPath)):null;
+ const negativeRule=negativeLens&&negativeDefinitions[businessPath[0]];
+ $("catalog-definition").hidden=!rule&&!negativeRule;
+ if(negativeRule){
+  text("catalog-definition-title",businessPath.join(" / "));
+  text("catalog-definition-standard",negativeRule);
+  text("catalog-definition-keywords","");
+ }
  if(rule){
   text("catalog-definition-title",rule[0]+" "+rule[3]);
   text("catalog-definition-standard",rule[4]);
@@ -947,7 +1001,7 @@ function displayEvent(row){
  const d=el("dl","","refs");
  for(const [label,value] of [
   ["日期",row["首条时间"]],["聊天类型",row["聊天类型"]],["业务分类",catalogPath(row).join(" / ")],
-  ["主意图",row["主意图"]],["分类状态",row["业务分类状态"]],["负反馈初判",decision(row)]
+  ["主意图",row["主意图"]],["分类状态",row["业务分类状态"]],["负反馈初判",decision(row)],["负反馈归因",decision(row)==="负反馈"?negativePath(row).join(" / "):"—"]
  ])d.append(el("dt",label),el("dd",value||"—"));
  $("catalog-event-data").replaceChildren(d);
  $("catalog-event-dialog").showModal();
@@ -955,18 +1009,19 @@ function displayEvent(row){
 function renderBusinessEvents(){
  const q=$("catalog-query").value.trim().toLocaleLowerCase(), d=$("catalog-decision").value;
  const rows=scopeBusinessRows().filter(row=>{
-  if(!inScope(row)||!underPath(catalogPath(row),businessPath))return false;
+  if(!inScope(row)||!catalogEligible(row)||!underPath(lookupPath(row),businessPath))return false;
   if(lookupIntent&&row["主意图"]!==lookupIntent||d&&decision(row)!==d)return false;
   if(!q)return true;
-  return [row["事件ID"],...catalogPath(row),row["业务分类代码"],row["主意图"],row["业务关键词"],row["业务证据行号"],row["外部证据摘要"]].map(v=>v||"").join(" ").toLocaleLowerCase().includes(q)
+  return [row["事件ID"],...catalogPath(row),...(decision(row)==="负反馈"?negativePath(row):[]),row["业务分类代码"],row["主意图"],row["业务关键词"],row["业务证据行号"],row["外部证据摘要"]].map(v=>v||"").join(" ").toLocaleLowerCase().includes(q)
  });
  const size=15,pages=Math.max(1,Math.ceil(rows.length/size));
  lookupPage=Math.max(1,Math.min(lookupPage,pages));
  const results=rows.slice((lookupPage-1)*size,lookupPage*size).map(row=>{
   const tr=el("tr"),id=el("td"),idButton=el("button",row["事件ID"],"event-button");
   idButton.type="button";idButton.addEventListener("click",()=>displayEvent(row));id.append(idButton,el("span",dateOf(row)||"日期未知","subtext"));
-  const paths=catalogPath(row);const desc=el("td"), title=el("div",paths[2],"catalog-leaf");
+  const paths=lookupPath(row);const desc=el("td"), title=el("div",paths[2],"catalog-leaf");
   desc.append(title,el("span",paths.slice(0,2).join(" / "),"subtext"));
+  if(!negativeLens&&decision(row)==="负反馈")desc.append(el("span","负反馈归因："+negativePath(row)[0],"subtext"));
   const evidence=el("td"), excerpt=row["外部证据摘要"]||row["业务分类状态"]||"未标注";
   const line=el("span",excerpt,"summary-text");line.title=excerpt;evidence.append(line);
   if(row["业务证据行号"])evidence.append(el("span","证据行："+row["业务证据行号"],"subtext"));
@@ -981,7 +1036,15 @@ function renderBusinessEvents(){
  text("catalog-events-note",businessImported()?"点击事件 ID 查看原话摘要和原表证据。":"11 月分类索引 · 导入本地明细后可查看原话和证据行号");
  $("catalog-intent-pill").hidden=!lookupIntent;text("catalog-intent-label",lookupIntent);
 }
+function setCatalogLens(next){
+ negativeLens=next;
+ $("catalog-query").value="";
+ $("catalog-decision").value="";
+ chooseBusiness([]);
+}
 function wireCatalog(){
+ $("catalog-business-mode").addEventListener("click",()=>setCatalogLens(false));
+ $("catalog-negative-mode").addEventListener("click",()=>setCatalogLens(true));
  for(let i=0;i<3;i++){
   const select=$("catalog-l"+(i+1));
   select.addEventListener("change",()=>{
