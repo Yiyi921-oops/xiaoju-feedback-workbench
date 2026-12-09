@@ -67,6 +67,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 @media(max-width:1020px){.feedback-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-list-layout{grid-template-columns:minmax(0,1fr)}.feedback-annotation{position:static;grid-row:1}}
 @media(max-width:630px){.feedback-compare-grid{grid-template-columns:1fr}.feedback-section-head{flex-wrap:wrap}.feedback-toolbar .actions{margin-left:auto}}
 
+.catalog-status-line{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:-3px 0 14px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}.catalog-status-line p{margin:0;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
@@ -94,7 +95,9 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="catalog-filterline">
 <label>数据范围 <select class="field" id="catalog-source" aria-label="选择分类数据范围"></select></label>
 <label>负反馈标注 <select class="field" id="catalog-decision" aria-label="按负反馈标注筛选"><option value="">全部标注</option><option>负反馈</option><option value="unflagged">非负反馈（含未识别）</option><option value="非负反馈">仅已判非负反馈</option><option>待核</option><option>未识别</option></select></label>
-</div><div class="metrics" id="business-kpis"></div>
+</div>
+<div class="catalog-status-line"><p id="catalog-status-note" role="status"></p><div class="actions" id="catalog-status-actions"></div></div>
+<div class="metrics" id="business-kpis"></div>
 <section class="panel catalog-controls" aria-label="查询三级分类">
 <label><span id="lookup-label-1">一级业务分类</span><select class="field" id="catalog-l1"></select></label>
 <label><span id="lookup-label-2">二级流程</span><select class="field" id="catalog-l2"></select></label>
@@ -245,6 +248,7 @@ function matchesDecisionFilter(row,filter){
  if(!filter)return true;
  const status=decision(row);
  if(filter==="unflagged")return status==="非负反馈"||status==="未识别";
+ if(filter==="suspected")return (status==="未识别"||status==="待核")&&(row["主意图"]==="疑似异常待复核"||row["学习建议"]==="负反馈");
  return status===filter;
 }
 function reviewed(row){return Boolean(feedbackMark(row)||row["工作台校对状态"]==="已校对")}
@@ -927,13 +931,14 @@ function renderBusiness(){
  const all=scoped.length,neg=scoped.filter(row=>decision(row)==="负反馈").length;
  const concrete=scoped.filter(row=>["明确匹配","初步匹配"].includes(effectiveBusinessQuality(row))).length;
  const pendingBusiness=scoped.filter(row=>["待核","环节待核","未标注"].includes(effectiveBusinessQuality(row))).length;
+ renderCatalogStatus(scoped.filter(row=>underPath(catalogPath(row),businessPath)));
  const data=scoped.filter(classifyTag).map(r=>({path:catalogPath(r),intent:r["主意图"]||"意图待核",n:1,neg:decision(r)==="负反馈"?1:0}));
  renderCatalogSource();
  $("business-kpis").replaceChildren(...[
   ["全部对话事件",num(all),"当前日期及聊天类型"],
   ["标为负反馈",num(neg),all?(neg/all*100).toFixed(2)+"% 的全部对话":"当前范围无事件"],
   ["具体三级分类",num(concrete),"明确匹配或初步匹配"],
-  ["业务分类待核",num(pendingBusiness),"含业务主题或具体环节待核"]
+  ["业务分类待核",num(pendingBusiness),"业务主题或环节的分类证据不足"]
  ].map(([name,n,tip],i)=>{
   const card=el("section","","metric"+(i===0?" rate":""));card.append(el("div",name,"metric-head"),el("strong",n),el("small",tip));return card;
  }));
@@ -997,6 +1002,38 @@ function businessImported(){
  return scopedLocal()&&(catalogSourceMode==="local"||catalogSourceMode==="auto"&&hasCatalogLabels(source));
 }
 const scopeBusinessRows=()=>businessImported()?source.rows:catalogRows;
+const catalogDecisionOptions=[
+ ["","全部标注"],["负反馈","负反馈"],["unflagged","非负反馈（含未识别）"],["非负反馈","仅已判非负反馈"],
+ ["待核","负反馈标注待核"],["suspected","疑似异常待复核"],["未识别","未识别"]
+];
+function renderCatalogStatus(rows){
+ const select=$("catalog-decision"),current=select.value;
+ const counts=new Map(catalogDecisionOptions.map(([key])=>[key,rows.filter(row=>matchesDecisionFilter(row,key)).length]));
+ const selected=counts.get(current)||0;
+ select.replaceChildren(...catalogDecisionOptions.map(([key,label])=>option(key,label+"（"+num(counts.get(key))+"）")));
+ select.value=current;
+ const actions=$("catalog-status-actions");actions.replaceChildren();
+ let message="当前筛选 "+num(selected)+" 条。";
+ if(current==="待核"){
+  message+=selected?"这些事件已标为负反馈待核。":"这个范围还没有标为「负反馈标注待核」的事件。业务分类待核统计的是业务主题或分类环节。";
+ }else if(current==="非负反馈"&&!selected){
+  message+="这个范围还没有明确标为非负反馈的事件。"+(counts.get("未识别")?"有 "+num(counts.get("未识别"))+" 条仍为未识别。":"");
+ }else if(current==="suspected"){
+  message+="疑似异常仍需人工复核，保留其原始标注。";
+ }else if(current==="unflagged"){
+  message+="包含已判非负反馈和未识别的事件。";
+ }
+ text("catalog-status-note",message);
+ if(!selected&&current){
+  const suggestions=[];
+  if(current==="待核"&&counts.get("suspected"))suggestions.push(["suspected","查看疑似异常"]);
+  if(current==="非负反馈"&&counts.get("unflagged"))suggestions.push(["unflagged","查看非负反馈（含未识别）"]);
+  suggestions.push(["","查看全部标注"]);
+  for(const [value,name] of suggestions){
+   const b=el("button",name,"btn business-small");b.type="button";b.addEventListener("click",()=>{select.value=value;lookupPage=1;renderBusiness()});actions.append(b);
+  }
+ }
+}
 function classifyTag(row){
  return matchesDecisionFilter(row,$("catalog-decision").value);
 }
