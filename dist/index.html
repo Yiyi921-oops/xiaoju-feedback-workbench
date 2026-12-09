@@ -43,14 +43,14 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 .catalog-details input.search{flex-basis:290px}.catalog-details th:nth-child(2){min-width:180px}.catalog-details .summary-text{max-width:300px}
 @media(max-width:630px){.catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.negative-lens .catalog-negative-count,.business-lens .catalog-negative-count,.business-lens .catalog-feedback-status{display:none}.catalog-index-hint{font-size:14px;margin:0;color:var(--muted)}
+.catalog-filterline{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px;align-items:center}.catalog-filterline label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;max-width:100%}.catalog-filterline select{max-width:min(380px,68vw)}.catalog-index-hint{font-size:14px;margin:0;color:var(--muted)}
 .guideline-card{padding:8px 0;border-bottom:1px solid var(--line)}.guideline-card:last-child{border-bottom:0}.guideline-card p{margin:4px 0 0}
 </style>
 </head>
 <body>
 <div class="layout">
 <aside class="sidebar"><div class="brand"><div class="mark" aria-hidden="true">桔</div><div><b>小桔 SaaS</b><small>运营工作台</small></div></div>
-<nav class="nav" aria-label="工作台导航"><button data-view="business" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>全量对话分类</button><button data-view="negative"><span class="nav-symbol" aria-hidden="true">!</span>负反馈归因</button><button data-view="overview"><span class="nav-symbol" aria-hidden="true">▦</span>概览</button><button data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span>群聚合</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件校对</button><button data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span>导入与分析</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
+<nav class="nav" aria-label="工作台导航"><button data-view="business" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>全量对话分类</button><button data-view="overview"><span class="nav-symbol" aria-hidden="true">▦</span>概览</button><button data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span>群聚合</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件校对</button><button data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span>导入与分析</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
 <div class="side-foot">数据存储在本机浏览器<small>负反馈判断规范 V2.0</small></div></aside>
 <main>
 <header class="mast"><div class="breadcrumb">负反馈工作台 <b id="crumb">/ 概览</b></div><div class="actions"><button class="btn" id="open-export" type="button">导出结果</button><button class="btn primary" id="open-import" type="button">导入数据</button></div></header>
@@ -64,12 +64,15 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="metrics" id="metrics"></div>
 <div class="charts">
 <section class="panel"><div class="panel-head"><h2>事件趋势</h2><div class="trend-control"><div class="legend"><span>全部事件</span><span>负反馈</span></div><select id="trend-period" class="field" aria-label="趋势粒度"><option value="auto">自动粒度</option><option value="day">按天</option><option value="week">按周</option><option value="month">按月</option></select></div></div><div id="trend" class="trend"></div></section>
-<section class="panel"><div class="panel-head"><h2>一级分类分布</h2><span class="muted">负反馈事件</span></div><div id="mix" class="mix"></div></section>
+<section class="panel"><div class="panel-head"><h2>负反馈按业务分布</h2><span class="muted">已标注事件</span></div><div id="mix" class="mix"></div></section>
 </div><div class="ranks"><section class="panel" id="rank-topic"></section><section class="panel" id="rank-l2"></section><section class="panel" id="rank-l3"></section></div></section>
-<section id="business" class="business-overview" aria-label="全量对话与负反馈分类">
+<section id="business" class="business-overview" aria-label="全量对话分类">
 
-<div class="business-note-panel"><p id="business-note" class="muted"></p><button class="btn primary" id="business-open" type="button">导入逐条明细</button></div>
-<div class="metrics" id="business-kpis"></div>
+<div class="business-note-panel"><p id="business-note" class="muted"></p><button class="btn primary" id="business-open" type="button">查看明细</button></div>
+<div class="catalog-filterline">
+<label>数据范围 <select class="field" id="catalog-source" aria-label="选择分类数据范围"></select></label>
+<label>负反馈标注 <select class="field" id="catalog-decision" aria-label="按负反馈标注筛选"><option value="">全部标注</option><option>负反馈</option><option>非负反馈</option><option>待核</option><option>未识别</option></select></label>
+</div><div class="metrics" id="business-kpis"></div>
 <section class="panel catalog-controls" aria-label="查询三级分类">
 <label><span id="lookup-label-1">一级业务分类</span><select class="field" id="catalog-l1"></select></label>
 <label><span id="lookup-label-2">二级流程</span><select class="field" id="catalog-l2"></select></label>
@@ -87,10 +90,10 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="panel-head"><div><h2>对话明细</h2><span class="muted" id="catalog-events-note"></span></div></div>
 <div class="filters">
  <input class="field search" id="catalog-query" type="search" aria-label="搜索对话明细" placeholder="搜索事件 ID、分类、主意图或证据">
- <select class="field catalog-feedback-status" id="catalog-decision" aria-label="筛选负反馈判定"><option value="">全部判定</option><option>负反馈</option><option>未识别</option><option>待核</option><option>非负反馈</option></select>
+
  <div class="group-banner" id="catalog-intent-pill" hidden><span id="catalog-intent-label"></span><button class="btn business-small" id="catalog-clear-intent" type="button">清除意图筛选</button></div>
 </div>
-<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col" id="catalog-path-heading">业务分类路径</th><th scope="col">主意图</th><th scope="col" class="catalog-feedback-status">负反馈判定</th><th scope="col">证据或分类状态</th></tr></thead><tbody id="catalog-events-body"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col" id="catalog-path-heading">业务分类路径</th><th scope="col">主意图</th><th scope="col">负反馈标注</th><th scope="col">证据或分类状态</th></tr></thead><tbody id="catalog-events-body"></tbody></table></div>
 <div class="pager"><span id="catalog-results"></span><div class="actions"><button class="btn" id="catalog-prev" type="button">上一页</button><span id="catalog-page"></span><button class="btn" id="catalog-next" type="button">下一页</button></div></div>
 </section>
 </section>
@@ -105,10 +108,10 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="filters" id="filters"><div class="group-banner" id="business-banner" hidden><span id="business-filter-label"></span><button type="button" class="btn" id="business-clear">清除业务筛选</button></div><div class="group-banner" id="group-banner" hidden><span id="group-label"></span><button type="button" class="btn" id="clear-group">清除群筛选</button></div>
 <input class="field search" id="query" type="search" placeholder="搜索事件 ID、摘要、关键词或原表行号" aria-label="搜索事件">
 <select class="field" id="decision-filter" aria-label="筛选判定"><option value="">全部判定</option><option>负反馈</option><option>非负反馈</option><option>待核</option><option>未识别</option></select>
-<select class="field" id="class-filter" aria-label="筛选负反馈归因"><option value="">全部负反馈归因</option></select>
+<select class="field" id="class-filter" aria-label="筛选业务一级"><option value="">全部业务一级</option></select>
 <select class="field" id="review-filter" aria-label="筛选校对状态"><option value="">全部校对状态</option><option>待校对</option><option>已校对</option></select>
 </div>
-<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">反馈摘要</th><th scope="col">当前判定</th><th scope="col">负反馈归因</th><th scope="col">校对</th></tr></thead><tbody id="events"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">反馈摘要</th><th scope="col">当前判定</th><th scope="col">业务一级</th><th scope="col">校对</th></tr></thead><tbody id="events"></tbody></table></div>
 <div class="pager"><span id="result-count"></span><div class="actions"><button id="prev" class="btn" type="button">上一页</button><span id="page-count"></span><button id="next" class="btn" type="button">下一页</button></div></div>
 </section>
 <section id="rules" class="rules-grid" hidden></section>
@@ -117,12 +120,12 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <dialog class="modal" id="import-dialog"><form id="import-form"><div class="panel-head"><h2>导入与分析</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p>支持 Excel（.xlsx）和 CSV。原始聊天需有发送人、接收者、聊天类型、消息内容和消息时间。支持直接导入已有事件明细。</p><input id="import-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="选择聊天或事件文件" required><label class="batch-label" for="analysis-window">原始聊天归并窗口</label><select class="field" id="analysis-window"><option value="60">60 分钟</option><option value="90" selected>90 分钟</option><option value="120">120 分钟</option></select><p id="import-note"></p><div id="import-error" class="notice" role="alert"></div><div class="actions"><button class="btn primary" type="submit">导入并处理</button><button class="btn" type="button" id="show-demo">浏览演示</button></div></form></dialog>
 <dialog class="modal" id="export-dialog"><div class="panel-head"><h2>导出结果</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p id="export-note"></p><div class="actions"><button class="btn primary" id="export-all" type="button">全部事件 CSV</button><button class="btn" id="export-filtered" type="button">当前筛选 CSV</button><button class="btn" id="export-json" type="button">Agent JSON</button></div></dialog>
 <dialog id="detail" aria-labelledby="detail-title"><form id="review-form"><header class="drawer-head"><div><div class="muted" id="detail-meta"></div><h2 id="detail-title">事件校对</h2></div><button type="button" class="btn close" data-close aria-label="关闭">×</button></header>
-<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><ul class="context-list" id="context-list" hidden aria-label="关联聊天时间线"></ul><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">校对结论</h3>
+<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><ul class="context-list" id="context-list" hidden aria-label="关联聊天时间线"></ul><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">业务分类与负反馈标注</h3>
 <div class="edit-grid">
-<label id="review-decision-wrap">事件判定<select class="field" id="review-decision"><option value="">请选择</option><option>负反馈</option><option>非负反馈</option><option>待核</option></select></label>
-<label><span id="review-label-1">一级分类</span><select class="field" id="review-l1"></select></label>
-<label><span id="review-label-2">二级分类</span><select class="field" id="review-l2"></select></label>
-<label><span id="review-label-3">三级分类</span><select class="field" id="review-l3"></select></label>
+<label id="review-decision-wrap">负反馈标注<select class="field" id="review-decision"><option value="">请选择</option><option>负反馈</option><option>非负反馈</option><option>待核</option></select></label>
+<label><span id="review-label-1">一级业务域</span><select class="field" id="review-l1"></select></label>
+<label><span id="review-label-2">二级流程</span><select class="field" id="review-l2"></select></label>
+<label><span id="review-label-3">三级事项</span><select class="field" id="review-l3"></select></label>
 <p class="muted wide" id="review-standard" aria-live="polite"></p>
 <label class="wide">修订说明<textarea class="field" id="review-note" rows="3" maxlength="1500" placeholder="记录证据、改类原因或需合并拆分的事项"></textarea></label></div><div class="notice" id="review-error" role="alert"></div></div>
 <footer class="drawer-footer"><button class="btn" type="button" data-close>关闭</button><button class="btn primary" type="submit" id="review-submit">保存校对</button></footer></form></dialog>
@@ -135,14 +138,6 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 "use strict";
 const columns=["事件ID","首条时间","末条时间","聊天类型","会话代号","业务主题","负反馈初判","一级分类","二级分类","三级分类","判断依据","关键词或证据","外部证据摘要","外部消息原表行号","负反馈证据行号","相关回复候选行号","处理结果","校对状态","人工修订"];
 const reviewColumns=["最终判定","校对一级","校对二级","校对三级","工作台校对状态","校对时间","校对说明"];
-const taxonomy={
- "客服问题":{"响应与跟进":["回应慢","无人回应","长期未跟进"],"配置操作":["误配","漏配","执行延迟"],"人员交接":["无人接续"]},
- "产品问题":{"功能缺失或范围限制":["入口缺失","不支持自助","不支持批量"],"功能不全或流程不便":["筛选受限","重复人工操作","导出受限"],"功能结果异常":["开具失败或应开未开","开票状态异常","支付／消单／退款状态异常","班结或报表统计差异","优惠或权益结果异常","业务记录缺失"]},
- "硬件问题":{"收银终端":["POS 卡死","双屏机黑屏","终端卡顿／崩溃／启动异常"],"前场与采集设备":["集线器无响应","油枪无信号"],"小票与外设":["打印／外设无响应","蓝牙连接异常"]},
- "第三方问题":{"支付宝":["支付宝支付后开票异常","接口异常"],"微信":["接口异常","平台能力限制"],"慧穗":["开票接口异常"],"诺诺":["开票或送达异常"],"税务平台":["税局开票额度不足","税务平台异常"],"其他第三方":["平台限制","支付通道异常"]},
- "BUG":{"支付与订单":["回调并发覆盖","状态机错误"],"发票":["状态同步缺陷","字段校验错误"],"报表与权益":["漏算","重复计数","扣减逻辑缺陷"]},
- "一级归因待核":{}
-};
 const demoRows=[
  ["01","发票","是","产品问题","功能结果异常","开具失败或应开未开","当班顾客付款后无法开具发票。","开票失败"],
  ["01","业务配置","未识别","","","","门店申请下周起调整挂牌展示。",""],
@@ -167,7 +162,6 @@ const demo={name:"内置示例",demo:true,headers:columns,rows:demoRows.map((a,i
 const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString("zh-CN");
 const names={overview:["概览","负反馈概览"],reviews:["事件校对","事件校对"],rules:["判断规则","统一分类规则"]};
-const CATEGORIES=Object.keys(taxonomy);
 let database=null, savedReal=null, source=demo, view="business", page=1, active=null, filtered=[], toastTimer;
 const el=(tag,t="",cls="")=>{const n=document.createElement(tag);if(t!==""&&t!=null)n.textContent=t;if(cls)n.className=cls;return n};
 function text(id,value){$(id).textContent=value}
@@ -177,10 +171,6 @@ function toast(message){text("toast",message);$("toast").hidden=false;clearTimeo
 function dateOf(row){return (row["首条时间"]||"").match(/^\d{4}-\d{2}-\d{2}/)?.[0]||""}
 function decision(row){if(row["最终判定"])return row["最终判定"];return ["是","负反馈","TRUE","1"].includes(row["负反馈初判"])?"负反馈":["否","非负反馈"].includes(row["负反馈初判"])?"非负反馈":row["负反馈初判"]==="待核"?"待核":"未识别"}
 function reviewed(row){return row["工作台校对状态"]==="已校对"}
-function category(row,level=1){
- if(decision(row)!=="负反馈")return "";
- return (reviewed(row)?row[["","校对一级","校对二级","校对三级"][level]]:row[["","一级分类","二级分类","三级分类"][level]]) || (level===1?"一级归因待核":"");
-}
 function openStore(){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(Error("当前浏览器不支持本地存储"));return}
@@ -237,10 +227,10 @@ function lines(value){return (String(value||"").match(/\d+/g)||[]).map(Number)}
 function agentRecord(row){
  const d=decision(row);
  return {event_id:row["事件ID"],decision:d==="未识别"?"待核":d,
-  category_l1:category(row)==="一级归因待核"?null:category(row)||null,category_l2:category(row,2)||null,category_l3:category(row,3)||null,
-  classification_status:d!=="负反馈"?"不适用":category(row)==="一级归因待核"?"待核":row["初筛等级"]==="有明确证据"&&!reviewed(row)?"有明确证据":"待核",
+  category_l1:nativeBusinessPath(row)[0]||null,category_l2:nativeBusinessPath(row)[1]||null,category_l3:nativeBusinessPath(row)[2]||null,
+  classification_status:effectiveBusinessQuality(row),negative_feedback:d==="负反馈",
   business_classification:nativeBusinessPath(row).filter(Boolean),business_code:row["校对业务分类代码"]||row["业务分类代码"]||null,
-  taxonomy_version:row["分类口径版本"]||row["归因口径版本"]||null,
+  taxonomy_version:row["分类口径版本"]||null,
   business_topic:row["业务主题"]||null,source_rows:lines(row["负反馈证据行号"]||row["外部消息原表行号"]),context_rows:lines(row["相关回复候选行号"]),
   evidence:row["外部证据摘要"]||null,cause_evidence:row["判断依据"]||null,resolution:row["处理结果"]||"未确认",review_note:row["校对说明"]||row["人工修订"]||null};
 }
@@ -250,10 +240,9 @@ function download(body,name,mime){
 }
 function stateStyle(d){return d==="负反馈"?"negative":d==="待核"?"pending":d==="非负反馈"?"done":"none"}
 function stats(){
- const rows=source.rows.filter(inScope), total=rows.length, neg=rows.filter(r=>decision(r)==="负反馈"), count=rows.filter(reviewed).length;
- const buckets={};
- for(const k of CATEGORIES)buckets[k]=0;
- for(const r of neg){const k=category(r);buckets[Object.hasOwn(buckets,k)?k:"一级归因待核"]++}
+ const rows=scopeBusinessRows().filter(inScope), total=rows.length, neg=rows.filter(r=>decision(r)==="负反馈"), count=rows.filter(reviewed).length;
+ const buckets=Object.assign(Object.create(null),Object.fromEntries([...new Set(catalogRules.map(r=>r[1]))].map(name=>[name,0])));
+ for(const r of neg){const k=getBusiness(r,0);buckets[k]=(buckets[k]||0)+1}
  return {total,neg:neg.length,count,buckets};
 }
 function renderTop(){
@@ -277,13 +266,13 @@ function renderStats(){
  const max=Math.max(1,...Object.values(buckets));
  $("mix").replaceChildren(...Object.entries(buckets).map(([name,count])=>{
   const row=el("div","","mix-row");const track=el("div","","track");const meter=el("i");meter.style.width=count/max*100+"%";track.append(meter);
-  row.append(el("span",name==="一级归因待核"?"归因待核":name),track,el("b",num(count)));return row;
+  row.append(el("span",name),track,el("b",num(count)));return row;
  }));
- renderTrend();renderRankings(source.rows.filter(inScope));
+ renderTrend();renderRankings(scopeBusinessRows().filter(inScope));
 }
 function renderTrend(){
  const dayCounts=new Map();
- for(const r of source.rows){if(!inScope(r))continue;const day=dateOf(r);if(!day)continue;const v=dayCounts.get(day)||[0,0];v[0]++;v[1]+=decision(r)==="负反馈"?1:0;dayCounts.set(day,v)}
+ for(const r of scopeBusinessRows()){if(!inScope(r))continue;const day=dateOf(r);if(!day)continue;const v=dayCounts.get(day)||[0,0];v[0]++;v[1]+=decision(r)==="负反馈"?1:0;dayCounts.set(day,v)}
  const days=[...dayCounts.keys()].sort(), root=$("trend");
  if(!days.length){root.replaceChildren(el("p","当前范围没有可绘图的事件日期。","empty"));return}
  const first=Date.parse(days[0]+"T00:00:00Z"),last=Date.parse(days.at(-1)+"T00:00:00Z"),span=Math.round((last-first)/86400000)+1;
@@ -320,10 +309,10 @@ function filterRows(){
  const query=$("query").value.trim().toLocaleLowerCase(),d=$("decision-filter").value,c=$("class-filter").value,review=$("review-filter").value;
  return source.rows.filter(r=>{
   if(!inScope(r)||scope.group&&r["会话代号"]!==scope.group||view==="reviews"&&!matchesBusiness(r))return false;
-  if(d&&decision(r)!==d||c&&category(r)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
+  if(d&&decision(r)!==d||c&&getBusiness(r,0)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
   if(!query)return true;
   const qFields=["事件ID","会话代号","业务主题","外部证据摘要","关键词或证据","外部消息原表行号","负反馈证据行号","相关回复候选行号","判断依据","校对说明","人工修订"];
-  return [...[...qFields,...BUSINESS_FIELDS,"主意图","业务分类代码"].map(k=>r[k]),category(r),category(r,2),category(r,3)].join(" ").toLocaleLowerCase().includes(query);
+  return [...[...qFields,...BUSINESS_FIELDS,"主意图","业务分类代码"].map(k=>r[k]),...catalogPath(r)].join(" ").toLocaleLowerCase().includes(query);
  });
 }
 function renderQueue(){
@@ -337,11 +326,11 @@ function renderQueue(){
  page=Math.max(1,Math.min(page,pages));
  const rows=filtered.slice((page-1)*size,page*size);
  const result=rows.map(r=>{
-  const tr=el("tr"),id=el("td"),summary=el("td"),state=el("td"),cls=el("td",category(r)||"—"),review=el("td");
+  const tr=el("tr"),id=el("td"),summary=el("td"),state=el("td"),cls=el("td",getBusiness(r,0)),review=el("td");
   const b=el("button",r["事件ID"],"event-button");b.type="button";b.addEventListener("click",()=>openDetail(r));id.append(b,el("span",dateOf(r)||"日期未知","subtext"));
   const phrase=r["外部证据摘要"]||r["判断依据"]||r["业务主题"]||"无摘要";
   const excerpt=el("span",phrase,"summary-text");excerpt.title=phrase;
-  summary.append(excerpt,el("span",[r["业务一级"],r["业务三级"],r["主意图"]].filter(Boolean).join(" · ")||r["业务主题"]||"未分类","subtext"));
+  summary.append(excerpt,el("span",[...nativeBusinessPath(r),r["主意图"]].filter(Boolean).join(" · ")||r["业务主题"]||"未分类","subtext"));
   const d=decision(r);state.append(pill(d,stateStyle(d)));review.append(pill(reviewed(r)?"已校对":"待校对",reviewed(r)?"done":"none"));
   tr.append(id,summary,state,cls,review);return tr;
  });
@@ -350,53 +339,41 @@ function renderQueue(){
  text("page-count",page+" / "+pages);$("prev").disabled=page===1;$("next").disabled=page===pages;
 }
 function setView(next){
- if(next==="business"||next==="negative"){
-  if(next!==view){
-   businessPath=[];lookupPage=1;lookupIntent="";
-   $("catalog-query").value="";$("catalog-decision").value="";
-  }
-  negativeLens=next==="negative";
+ if(next==="business"&&next!==view){
+  businessPath=[];lookupPage=1;lookupIntent="";
+  $("catalog-query").value="";$("catalog-decision").value="";
  }
  view=next;page=1;
  for(const b of document.querySelectorAll("[data-view]"))b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
  text("crumb","/ "+names[view][0]);text("title",names[view][1]);
- $("dashboard").hidden=view!=="overview";$("business").hidden=!["business","negative"].includes(view);$("open-export").hidden=["business","negative"].includes(view);$("queue").hidden=!["overview","reviews"].includes(view);$("groups").hidden=view!=="groups";$("imports").hidden=view!=="imports";$("rules").hidden=view!=="rules";$("scope-bar").hidden=["rules","imports"].includes(view);$("to-reviews").hidden=view!=="overview";
+ $("dashboard").hidden=view!=="overview";$("business").hidden=view!=="business";$("open-export").hidden=view==="business";$("queue").hidden=view!=="reviews";$("groups").hidden=view!=="groups";$("imports").hidden=view!=="imports";$("rules").hidden=view!=="rules";$("scope-bar").hidden=["rules","imports"].includes(view);$("to-reviews").hidden=view!=="overview";
  renderAll();window.scrollTo(0,0);
 }
-function renderAll(){renderTop();if(view==="business"||view==="negative")renderBusiness();if(view==="overview")renderStats();if(view==="groups")renderGroups();if(view==="imports")appendImportRows();renderQueue()}
+function renderAll(){renderTop();if(view==="business")renderBusiness();if(view==="overview")renderStats();if(view==="groups")renderGroups();if(view==="imports")appendImportRows();renderQueue()}
 function renderRules(){
  const method=el("article","","panel");method.append(el("h2","事件判定顺序"));
  const methodList=el("ol");
- for(const t of ["找到用户的具体业务诉求或实际问题。寒暄、附件占位和孤立呼叫不单独计算事件。","结合站点、订单、设备或明确引用，把同一事项的补充、追问和处理结果合并。明确不同业务对象时拆开。","有实际受阻、结果异常、需补救的操作差错或具体服务落差，判负反馈。正常咨询和常规代办判非负反馈。证据不足则待核。","先记录现象，再核对归因。第三方名称或用户提到 BUG 需要其他证据支持。"])methodList.append(el("li",t));
+ for(const t of ["找到用户的具体业务诉求或实际问题。寒暄、附件占位和孤立呼叫不单独计算事件。","结合站点、订单、设备或明确引用，把同一事项的补充、追问和处理结果合并。明确不同业务对象时拆开。","有实际受阻、结果异常、需补救的操作差错或具体服务落差，判负反馈。正常咨询和常规代办判非负反馈。证据不足则待核。","按用户实际在处理的事项确定业务分类，负反馈标注独立记录。"])methodList.append(el("li",t));
  method.append(methodList);
  const keywords=el("article","","panel");keywords.append(el("h2","关键词与语义"));
  for(const t of ["阻塞：开不了、卡住、黑屏、未消单、无法交班。","延迟：一直开票中、到现在还没、催了几次。","差异：对不上、未到账、没优惠、不一致、没出二维码。","弱信号：有人吗、怎么回事、帮忙看下。回看关联证据再判定。","「关闭自动打印」是设置请求。「昨天不出票，今天好了」含实际历史异常。"])keywords.append(el("p",t));
  const classes=el("article","","panel");classes.append(el("h2","统一分类口径"));
- classes.append(el("p","同一事件可同时拥有业务分类与负反馈归因。例：请求查开票记录，业务归开票记录核查，通常判非负反馈。发票已开但顾客无法下载，业务归收票与文件下载，按证据校对负反馈归因。"));
- classes.append(el("p","归因有明确证据时按证据归客服、硬件、第三方或 BUG；只有功能异常现象时可按产品问题初分，描述不足时保留归因待核。历史标签保留，修改时使用固定词典。"));
- const dictionary={};
- for(const [one,two,three] of fixedNegativePaths()){
-  const group=dictionary[one]??={};
-  const leaves=group[two]??=new Set();leaves.add(three);
- }
- dictionary["一级归因待核"]={};
- for(const [k,v] of Object.entries(dictionary)){
-  const block=el("details");block.append(el("summary",k));
-  if(!Object.keys(v).length)block.append(el("p","负反馈事实已成立，现有证据不足以归入五个一级类时使用。"));
-  for(const [l2,leaves] of Object.entries(v))block.append(el("p",l2+" · "+[...leaves].join("、")));
+ classes.append(el("p","同一套业务分类适用于所有对话。例如，询问如何下载发票与报告发票下载失败，都归「收票与文件下载」。后者根据实际受阻证据标为负反馈。"));
+ classes.append(el("p","分类与标注证据不足时，分别使用业务待核类和负反馈待核标注。"));
+ for(const domain of [...new Set(catalogRules.map(rule=>rule[1]))]){
+  const block=el("details");block.append(el("summary",domain));
+  for(const [code,_,l2,l3,rule] of catalogRules.filter(item=>item[1]===domain))block.append(el("p",code+" "+l2+" / "+l3+"。"+rule));
   classes.append(block);
  }
  $("rules").replaceChildren(method,keywords,classes);
 }
-function openDetail(row,lens="negative"){
- detailLens=lens;active=row;text("detail-title",row["事件ID"]);text("detail-meta",[row["首条时间"],row["聊天类型"],row["会话代号"]].filter(Boolean).join(" · "));
- if(detailLens==="business")$("detail-tags").replaceChildren(pill(row["业务校对时间"]?"业务已校对":"业务待校对",row["业务校对时间"]?"done":"none"));
- else $("detail-tags").replaceChildren(pill(decision(row),stateStyle(decision(row))),pill(reviewed(row)?"归因已校对":"归因待校对",reviewed(row)?"done":"none"));
+function openDetail(row){
+ active=row;text("detail-title",row["事件ID"]);text("detail-meta",[row["首条时间"],row["聊天类型"],row["会话代号"]].filter(Boolean).join(" · "));
+ $("detail-tags").replaceChildren(pill(decision(row),stateStyle(decision(row))),pill(row["业务校对时间"]?"业务已校对":"业务待校对",row["业务校对时间"]?"done":"none"));
  text("detail-text",row["外部证据摘要"]||"该事件没有可读摘要。");
- const refs=Object.entries({"业务分类":nativeBusinessPath(row).filter(Boolean).join(" / "),"主意图":row["主意图"],"业务证据行号":row["业务证据行号"],"业务主题":row["业务主题"],"外部消息原表行号":row["外部消息原表行号"],"负反馈证据行号":row["负反馈证据行号"],"回复候选行号":row["相关回复候选行号"],"关键词或证据":row["关键词或证据"],"处理结果":row["处理结果"],"导入时负反馈归因":detailLens==="negative"?[row["一级分类"],row["二级分类"],row["三级分类"]].filter(Boolean).join(" / "):null}).filter(([key])=>detailLens==="negative"||!["负反馈证据行号","导入时负反馈归因"].includes(key));
+ const refs=Object.entries({"业务分类":nativeBusinessPath(row).filter(Boolean).join(" / "),"主意图":row["主意图"],"业务证据行号":row["业务证据行号"],"外部消息原表行号":row["外部消息原表行号"],"负反馈证据行号":row["负反馈证据行号"],"回复候选行号":row["相关回复候选行号"],"关键词或证据":row["业务关键词"]||row["关键词或证据"],"处理结果":row["处理结果"]});
  $("refs").replaceChildren(...refs.flatMap(([k,v])=>[el("dt",k),el("dd",v||"—")]));
- text("detail-reason",detailLens==="business"?(row["业务关键词"]?"业务关键词："+row["业务关键词"]:""):row["判断依据"]||"");contextList(row);text("review-error","");
- setReviewFields(row);$("detail").showModal();
+ text("detail-reason",row["判断依据"]||"");contextList(row);text("review-error","");setReviewFields(row);$("detail").showModal();
 }
 $("review-decision").addEventListener("change",renderChoices);
 $("review-l1").addEventListener("change",()=>{$("review-l2").value="";$("review-l3").value="";renderChoices()});
@@ -682,7 +659,7 @@ async function readChatXlsx(buffer){
 
 "use strict";
 const AUX_VIEWS={groups:["群聚合","群聚合"],imports:["导入与分析","导入与分析"]};
-Object.assign(names,AUX_VIEWS,{business:["全量对话分类","全量对话分类"],negative:["负反馈归因","负反馈归因"]});
+Object.assign(names,AUX_VIEWS,{business:["对话分类","全量对话分类"]});
 const scope={from:"",to:"",type:"",group:""};
 let library=[],groupPage=1;
 function inScope(row){
@@ -740,8 +717,8 @@ function renderGroups(){
 function renderRankings(rows){
  const areas=[
   ["rank-topic","负反馈业务主题",r=>r["业务主题"]],
-  ["rank-l2","二级分类",r=>category(r,2)],
-  ["rank-l3","三级分类",r=>category(r,3)]
+  ["rank-l2","负反馈业务流程",r=>getBusiness(r,1)],
+  ["rank-l3","负反馈具体事项",r=>getBusiness(r,2)]
  ];
  for(const [id,title,key] of areas){
   const counts=new Map();
@@ -816,7 +793,7 @@ function appendImportRows(){
   const tr=el("tr"),label=el("td",batch.name),status=el("td"),button=el("button",source.id===batch.id?"当前批次":"查看批次","btn");
   button.type="button";button.disabled=source.id===batch.id;button.addEventListener("click",async()=>{
    button.disabled=true;
-   try{const chosen=await readBatch(batch.id);await writeBatch(chosen);savedReal=chosen;switchDataset(chosen);toast("已切换批次")}
+   try{const chosen=await restoreNovemberLabels(await readBatch(batch.id));await writeBatch(chosen);savedReal=chosen;switchDataset(chosen);toast("已切换批次")}
    catch(err){toast(err.message||"打开批次失败");button.disabled=false}
   });
   label.append(el("span",batch.at.replace("T"," ").slice(0,16)+" UTC","subtext"));status.append(button);
@@ -854,10 +831,6 @@ const BUSINESS_FIELDS=["业务一级","业务二级","业务三级"];
 let businessPath=[], businessFilter=null;
 const unknownLabels=["未标注业务","未标注流程","未标注类别"];
 const getBusiness=(row,level)=>row[BUSINESS_REVIEW[level]]||row[BUSINESS_FIELDS[level]]||unknownLabels[level];
-const businessImported=()=>!source.demo&&source.rows.length>0;
-function businessData(){
- return scopeBusinessRows().filter(r=>inScope(r)&&catalogEligible(r)).map(r=>({path:lookupPath(r),intent:r["主意图"]||"意图待核",quality:effectiveBusinessQuality(r),n:1,neg:decision(r)==="负反馈"?1:0}));
-}
 function summarizeBusiness(rows,get){
  const buckets=new Map();
  for(const row of rows){
@@ -869,79 +842,45 @@ function summarizeBusiness(rows,get){
 }
 function showBusinessEvents(path,intent=""){chooseBusiness(path,intent,true)}
 function renderBusiness(){
- const data=businessData(), all=data.reduce((sum,r)=>sum+r.n,0);
- const present=businessImported();
- const negativesInScope=scopeBusinessRows().filter(r=>inScope(r)&&decision(r)==="负反馈").length;
- const allInScope=scopeBusinessRows().filter(inScope).length;
- const pendingAttribution=data.reduce((n,row)=>n+(row.path[0]==="一级归因待核"?row.n:0),0);
- $("business").className="business-overview"+(negativeLens?" negative-lens":" business-lens");
- $("catalog-decision").hidden=true;
- text("catalog-path-heading",negativeLens?"负反馈归因路径":"业务分类路径");
- const labels=negativeLens?["一级归因","二级原因","三级问题"]:["一级业务域","二级流程","三级事项"];
- labels.forEach((label,i)=>text("lookup-label-"+(i+1),label));
- text("lookup-side-heading",negativeLens?"归因证据标准":"主意图分布");
- const q=new Map(summarizeBusiness(data,r=>r.quality).map(x=>[x.name,x.n]));
- const countConcrete=(q.get("明确匹配")||0)+(q.get("初步匹配")||0);
- const topicsPending=(q.get("待核")||0)+(q.get("未标注")||0);
- text("dataset",present?source.name:"2026 年 11 月 1 日至 30 日 · 全量分类 V1.0");
- text("mode",present?"本地分类批次":"11 月分类快照");$("mode").className="pill "+(present?"done":"demo");
- text("business-note",negativeLens?"仅查看已判为负反馈的事件，按可核实的原因归类。事实明确但原因不足时选择「一级归因待核」。":"覆盖咨询、配置、办理和问题报告。按实际业务对象选择三级路径。");
- text("dataset",(present?source.name:"2026 年 11 月 1 日至 30 日 · 11 月分类索引")+" · 统一词典 "+TAXONOMY_VERSION);
- $("business-open").textContent=negativeLens?"查看全部负反馈事件":"查看全部事件";
- const metricRows=negativeLens?[
-  ["负反馈事件",num(all),"当前日期及聊天类型"],
-  ["已归入五类",num(all-pendingAttribution),"按当前归因统计"],
-  ["一级归因待核",num(pendingAttribution),"保留为负反馈"],
-  ["负反馈占比",allInScope?(all/allInScope*100).toFixed(2)+"%":"—","分母为全部对话事件"]
- ]:[
-  
-  ["全部对话事件",all,"当前筛选范围"],
-  ["具体三级分类",countConcrete,"明确匹配或初步匹配"],
-  ["环节待核",q.get("环节待核")||0,"已识别业务域"],
-  ["主题待核",topicsPending,"证据不足或未标注"]
- ];
- $("business-kpis").replaceChildren(...metricRows.map(([name,n,tip],i)=>{
-  const card=el("section","","metric"+(i===0?" rate":""));card.append(el("div",name,"metric-head"),el("strong",typeof n==="number"?num(n):n),el("small",tip));return card
+ const scoped=scopeBusinessRows().filter(inScope);
+ const all=scoped.length,neg=scoped.filter(row=>decision(row)==="负反馈").length;
+ const concrete=scoped.filter(row=>["明确匹配","初步匹配"].includes(effectiveBusinessQuality(row))).length;
+ const pendingBusiness=scoped.filter(row=>["待核","环节待核","未标注"].includes(effectiveBusinessQuality(row))).length;
+ const data=scoped.filter(classifyTag).map(r=>({path:catalogPath(r),intent:r["主意图"]||"意图待核",n:1,neg:decision(r)==="负反馈"?1:0}));
+ renderCatalogSource();
+ $("business-kpis").replaceChildren(...[
+  ["全部对话事件",num(all),"当前日期及聊天类型"],
+  ["标为负反馈",num(neg),all?(neg/all*100).toFixed(2)+"% 的全部对话":"当前范围无事件"],
+  ["具体三级分类",num(concrete),"明确匹配或初步匹配"],
+  ["业务分类待核",num(pendingBusiness),"含业务主题或具体环节待核"]
+ ].map(([name,n,tip],i)=>{
+  const card=el("section","","metric"+(i===0?" rate":""));card.append(el("div",name,"metric-head"),el("strong",n),el("small",tip));return card;
  }));
- const level=Math.min(2,businessPath.length),matching=data.filter(r=>businessPath.every((v,i)=>r.path[i]===v));
- text("business-level",(negativeLens?["一级负反馈归因","二级负反馈分类","三级负反馈分类"]:["一级业务域","二级流程","三级事项"])[level]);
+ const level=Math.min(2,businessPath.length),matching=data.filter(r=>underPath(r.path,businessPath));
+ text("business-level",["一级业务域","二级流程","三级事项"][level]);
  const steps=$("business-steps");steps.replaceChildren();
- if(businessPath.length){
-  for(let i=0;i<businessPath.length;i++){
-   const label=i===0?(negativeLens?"全部归因":"所有业务"):businessPath[i-1];
-   const b=el("button",label,"btn");b.type="button";b.addEventListener("click",()=>chooseBusiness(businessPath.slice(0,i)));steps.append(b)
-  }
-  steps.append(el("span",businessPath.at(-1),"pill demo"));
+ for(let i=0;i<businessPath.length;i++){
+  const b=el("button",i===0?"所有业务":businessPath[i-1],"btn");b.type="button";
+  b.addEventListener("click",()=>chooseBusiness(businessPath.slice(0,i)));steps.append(b);
  }
- const matchedTotal=matching.reduce((sum,r)=>sum+r.n,0), stats=summarizeBusiness(matching,r=>r.path[level]);
- if(negativeLens)for(const path of availableNegativePaths()){const name=path[level];if(name&&underPath(path,businessPath)&&!stats.some(s=>s.name===name))stats.push({name,n:0,neg:0})}
- const max=Math.max(1,...stats.map(r=>r.n));
- const entries=stats.map(s=>{
-  const tr=el("tr"), name=el("td"), b=el("button",s.name,"event-button"), at=[...businessPath.slice(0,level),s.name];
-  b.type="button";b.title=level<2?"查看下一级":"查看该分类事件";
-  b.addEventListener("click",()=>{if(level<2){chooseBusiness(at)}else{showBusinessEvents(at)}});
-  name.append(b);
-  const volume=el("td"),bar=el("div","","business-bar"),fill=el("i");fill.style.width=(s.n/max*100)+"%";bar.append(fill);volume.append(el("span",num(s.n)),bar);
-  const action=el("td"),a=el("button","明细","btn business-small");a.type="button";a.setAttribute("aria-label",s.name+"事件明细");a.addEventListener("click",()=>showBusinessEvents(at));action.append(a);
-  tr.append(name,volume,el("td",matchedTotal?(s.n/matchedTotal*100).toFixed(2)+"%":"—"),el("td",num(s.neg),"catalog-negative-count"),action);
-  return tr;
+ if(businessPath.length)steps.append(el("span",businessPath.at(-1),"pill demo"));
+ const matchedTotal=matching.length, counts=summarizeBusiness(matching,r=>r.path[level]),max=Math.max(1,...counts.map(r=>r.n));
+ const entries=counts.map(r=>{
+  const tr=el("tr"),name=el("td"),b=el("button",r.name,"event-button"),path=[...businessPath.slice(0,level),r.name];
+  b.type="button";b.addEventListener("click",()=>level<2?chooseBusiness(path):showBusinessEvents(path));name.append(b);
+  const volume=el("td"),bar=el("div","","business-bar"),fill=el("i");fill.style.width=(r.n/max*100)+"%";bar.append(fill);volume.append(el("span",num(r.n)),bar);
+  const action=el("td"),a=el("button","明细","btn business-small");a.type="button";a.setAttribute("aria-label",r.name+"事件明细");a.addEventListener("click",()=>showBusinessEvents(path));action.append(a);
+  tr.append(name,volume,el("td",(r.n/matchedTotal*100).toFixed(2)+"%"),el("td",num(r.neg)),action);return tr;
  });
- if(!entries.length){const tr=el("tr"),td=el("td","当前日期或类型没有事件。","empty");td.colSpan=4;tr.append(td);entries.push(tr)}
+ if(!entries.length){const tr=el("tr"),td=el("td","当前分类和标注下没有事件。","empty");td.colSpan=5;tr.append(td);entries.push(tr)}
  $("business-body").replaceChildren(...entries);
- if(negativeLens){
-  const options=businessPath[0]?[businessPath[0]]:CATEGORIES;
-  $("business-intent").replaceChildren(...options.map(k=>{
-   const item=el("div","","guideline-card");item.append(el("strong",k),el("p",negativeDefinitions[k]||"历史分类。调整时请选择固定词典。","muted"));return item;
-  }));
- }else{
  const intents=summarizeBusiness(matching,r=>r.intent);
  $("business-intent").replaceChildren(...intents.map(r=>{
   const b=el("button","","intent-button");b.type="button";b.append(el("span",r.name),el("strong",num(r.n)));
-  const bar=el("span","","business-bar"),fill=el("i");fill.style.width=r.n/matchedTotal*100+"%";bar.append(fill);b.append(bar);
+  const bar=el("span","","business-bar"),fill=el("i");fill.style.width=(r.n/matchedTotal*100)+"%";bar.append(fill);b.append(bar);
   b.addEventListener("click",()=>showBusinessEvents(businessPath,r.name));return b;
  }));
  if(!intents.length)$("business-intent").append(el("div","当前范围没有意图数据。","muted"));
- }
  renderSelectors();renderBusinessEvents();
 }
 function matchesBusiness(row){
@@ -953,29 +892,47 @@ function wireBusiness(){
  $("business-clear").addEventListener("click",()=>{businessFilter=null;page=1;renderQueue()});
 }
 
-const negativeCatalogPaths=[["一级归因待核","优惠权益","业务异常待定"],["一级归因待核","会员储值","业务异常待定"],["一级归因待核","发票","业务异常待定"],["一级归因待核","客服服务","业务异常待定"],["一级归因待核","导出查询","业务异常待定"],["一级归因待核","红冲换开","业务异常待定"],["一级归因待核","红冲换开","旧系统记录与票据关联待核"],["一级归因待核","订单支付","业务异常待定"],["一级归因待核","设备打印","业务异常待定"],["一级归因待核","设备连接","业务异常待定"],["一级归因待核","账号权限","业务异常待定"],["一级归因待核","门店配置","业务异常待定"],["产品问题","功能不全或流程不便","优惠、券或积分结果异常"],["产品问题","功能不全或流程不便","出单或打印功能异常"],["产品问题","功能不全或流程不便","开具失败或应开未开"],["产品问题","功能不全或流程不便","开卡／充值／会员资产受阻"],["产品问题","功能结果异常","优惠、券或积分结果异常"],["产品问题","功能结果异常","出单或打印功能异常"],["产品问题","功能结果异常","到账或结算金额异常"],["产品问题","功能结果异常","开具处理中超时"],["产品问题","功能结果异常","开具失败或应开未开"],["产品问题","功能结果异常","开卡／充值／会员资产受阻"],["产品问题","功能结果异常","开票入口未出现"],["产品问题","功能结果异常","开票记录或状态异常"],["产品问题","功能结果异常","支付／消单／退款状态异常"],["产品问题","功能结果异常","收票或发票格式受阻"],["产品问题","功能结果异常","查询或导出受限"],["产品问题","功能结果异常","油价、配置或库存结果异常"],["产品问题","功能结果异常","流程或业务结果异常"],["产品问题","功能结果异常","班结或报表统计差异"],["产品问题","功能结果异常","登录／权限／页面受阻"],["产品问题","功能结果异常","红冲／作废／换开受阻"],["产品问题","功能结果异常","连接或数据采集异常"],["产品问题","功能缺失或范围限制","开具失败或应开未开"],["产品问题","功能缺失或范围限制","支付／消单／退款状态异常"],["产品问题","功能缺失或范围限制","红冲／作废／换开受阻"],["客服问题","服务时效与接续","响应慢或无人响应"],["硬件问题","前场与采集设备","连接／采集无响应"],["硬件问题","小票与外设","打印／外设无响应"],["硬件问题","收银终端","终端卡顿／崩溃／启动异常"],["硬件问题","收银终端","连接／采集无响应"],["第三方问题","支付宝","支付宝支付后开票异常"],["第三方问题","税务平台","税局开票额度不足"]];
-const negativeCatalogById=new Map([[3,27],[4,24],[8,16],[10,17],[11,29],[12,16],[22,20],[25,16],[28,23],[31,29],[36,16],[40,36],[44,3],[46,20],[47,19],[49,20],[50,20],[51,36],[77,16],[83,30],[84,37],[102,23],[104,24],[107,24],[113,16],[120,20],[126,25],[138,16],[144,19],[151,16],[174,19],[177,24],[184,31],[192,26],[199,30],[203,31],[204,3],[206,20],[207,20],[211,20],[214,20],[222,24],[228,16],[230,31],[239,24],[243,36],[247,16],[248,32],[250,32],[251,24],[252,26],[253,21],[254,24],[261,29],[264,11],[275,32],[277,20],[278,19],[285,20],[292,24],[293,20],[296,2],[297,30],[300,20],[303,28],[305,20],[308,16],[315,17],[319,31],[321,3],[323,28],[324,20],[325,20],[329,19],[331,31],[332,20],[334,20],[336,17],[337,21],[340,31],[341,31],[354,19],[355,3],[359,19],[361,40],[363,31],[364,19],[366,31],[371,20],[373,24],[376,20],[379,11],[383,19],[384,20],[385,19],[388,20],[393,31],[396,16],[397,25],[399,20],[400,16],[403,20],[414,20],[417,18],[418,20],[420,20],[427,20],[430,19],[432,20],[433,23],[439,20],[446,20],[447,27],[455,31],[456,20],[461,20],[462,20],[471,21],[473,24],[474,27],[475,24],[479,23],[481,25],[485,20],[491,20],[492,20],[496,20],[497,20],[498,16],[500,20],[501,16],[502,19],[503,20],[504,21],[507,20],[523,24],[535,3],[541,18],[542,25],[554,25],[556,25],[558,24],[561,20],[563,20],[566,31],[568,20],[572,24],[575,20],[578,20],[582,20],[592,2],[595,3],[603,20],[605,20],[607,3],[608,31],[609,19],[610,19],[611,29],[613,20],[618,16],[619,23],[623,32],[630,20],[643,16],[646,25],[650,20],[657,24],[661,20],[664,13],[669,18],[673,20],[685,19],[686,19],[690,20],[692,30],[695,16],[703,17],[706,17],[707,19],[714,2],[715,20],[720,20],[721,20],[730,24],[731,24],[734,20],[745,19],[751,16],[752,20],[753,20],[760,19],[761,19],[791,19],[794,19],[800,36],[801,20],[808,19],[809,20],[811,20],[815,16],[816,20],[835,20],[837,20],[839,31],[840,29],[842,31],[846,24],[848,20],[851,20],[856,24],[857,20],[860,20],[861,19],[862,32],[864,16],[867,25],[871,25],[874,19],[886,24],[887,24],[889,25],[890,19],[894,21],[897,19],[902,24],[905,20],[910,24],[911,29],[915,27],[923,24],[925,20],[926,20],[927,24],[929,17],[930,17],[932,20],[943,29],[946,29],[947,16],[951,16],[959,24],[961,19],[963,25],[964,24],[966,32],[971,20],[972,19],[978,16],[979,23],[980,24],[981,18],[983,20],[985,18],[986,31],[988,19],[992,19],[993,21],[995,19],[996,20],[1001,32],[1002,20],[1003,24],[1005,19],[1007,24],[1008,3],[1017,20],[1019,20],[1026,20],[1030,24],[1033,20],[1035,30],[1051,36],[1056,23],[1061,20],[1062,16],[1067,24],[1068,31],[1069,31],[1074,30],[1077,20],[1079,16],[1082,20],[1084,16],[1086,24],[1087,19],[1099,20],[1102,19],[1106,16],[1107,20],[1109,16],[1111,31],[1113,31],[1125,19],[1126,21],[1130,20],[1132,19],[1133,3],[1144,17],[1146,3],[1153,20],[1159,24],[1160,5],[1161,20],[1162,16],[1164,31],[1167,24],[1170,31],[1171,31],[1173,20],[1176,32],[1191,20],[1197,31],[1199,21],[1201,20],[1204,31],[1205,20],[1209,24],[1210,16],[1215,31],[1216,20],[1219,31],[1220,16],[1222,19],[1227,24],[1228,20],[1229,31],[1241,24],[1251,21],[1255,20],[1260,33],[1270,20],[1271,19],[1283,16],[1284,20],[1286,16],[1289,16],[1294,31],[1296,20],[1303,20],[1305,20],[1309,18],[1310,26],[1323,31],[1325,24],[1328,31],[1329,27],[1330,23],[1340,3],[1347,20],[1359,27],[1364,20],[1365,21],[1371,18],[1380,20],[1382,36],[1383,3],[1384,26],[1391,31],[1393,32],[1418,24],[1419,21],[1420,24],[1421,20],[1422,20],[1427,25],[1428,33],[1429,16],[1432,19],[1433,33],[1436,19],[1438,27],[1443,24],[1447,29],[1450,20],[1454,31],[1457,19],[1460,23],[1462,20],[1464,24],[1467,36],[1470,20],[1471,31],[1473,24],[1474,20],[1478,31],[1480,30],[1488,24],[1492,20],[1493,21],[1496,18],[1499,31],[1502,31],[1503,20],[1507,24],[1509,20],[1511,20],[1520,31],[1525,31],[1526,31],[1527,19],[1532,20],[1534,32],[1535,20],[1547,18],[1555,18],[1556,18],[1562,25],[1563,18],[1568,18],[1573,20],[1574,21],[1582,31],[1583,24],[1584,32],[1587,20],[1595,20],[1596,18],[1599,27],[1600,18],[1606,18],[1607,31],[1610,18],[1611,3],[1613,29],[1617,16],[1621,36],[1627,24],[1628,24],[1630,20],[1641,31],[1645,20],[1649,18],[1650,21],[1656,16],[1657,21],[1662,18],[1666,16],[1668,18],[1669,20],[1670,33],[1673,20],[1675,20],[1676,31],[1677,20],[1681,20],[1685,24],[1686,24],[1688,20],[1689,20],[1695,19],[1699,24],[1702,19],[1703,29],[1704,20],[1705,24],[1708,20],[1710,31],[1711,23],[1712,17],[1714,36],[1716,18],[1717,23],[1718,21],[1719,20],[1720,31],[1723,33],[1725,20],[1728,20],[1730,36],[1731,20],[1736,20],[1737,20],[1738,21],[1741,18],[1744,24],[1746,31],[1749,32],[1762,26],[1763,24],[1767,27],[1768,18],[1778,21],[1779,16],[1782,24],[1785,16],[1793,23],[1799,20],[1802,32],[1809,29],[1810,18],[1818,20],[1819,20],[1820,30],[1835,24],[1837,27],[1839,18],[1841,31],[1842,31],[1843,29],[1844,24],[1848,17],[1856,31],[1863,20],[1868,34],[1883,20],[1886,24],[1890,8],[1891,21],[1892,20],[1893,35],[1895,20],[1898,31],[1901,18],[1911,26],[1916,18],[1919,22],[1921,20],[1929,25],[1932,21],[1935,20],[1938,24],[1939,24],[1947,20],[1950,24],[1955,24],[1956,24],[1964,3],[1965,20],[1967,24],[1968,31],[1972,31],[1981,24],[1983,23],[1990,32],[1995,31],[1996,18],[1997,18],[2006,20],[2008,21],[2012,2],[2017,16],[2031,16],[2039,24],[2044,20],[2047,31],[2050,24],[2058,20],[2069,18],[2071,20],[2076,21],[2077,31],[2083,30],[2088,20],[2093,31],[2101,20],[2103,20],[2105,20],[2107,3],[2115,31],[2119,18],[2120,31],[2124,24],[2129,21],[2135,16],[2140,21],[2155,31],[2156,20],[2161,20],[2163,20],[2166,24],[2167,20],[2170,31],[2175,24],[2180,31],[2181,32],[2184,21],[2185,16],[2188,20],[2195,24],[2200,20],[2212,24],[2215,20],[2216,20],[2220,16],[2221,21],[2225,20],[2231,18],[2232,31],[2239,16],[2249,20],[2255,3],[2257,20],[2261,36],[2262,24],[2263,20],[2264,20],[2265,31],[2266,19],[2276,20],[2280,18],[2282,31],[2289,27],[2295,20],[2301,24],[2304,20],[2307,3],[2311,20],[2315,24],[2318,31],[2319,24],[2321,20],[2328,31],[2331,20],[2338,30],[2339,20],[2345,20],[2347,20],[2350,31],[2352,24],[2353,21],[2354,18],[2356,32],[2363,18],[2366,18],[2368,20],[2369,3],[2379,18],[2381,24],[2386,18],[2389,24],[2391,24],[2393,20],[2397,21],[2408,20],[2411,30],[2412,31],[2415,19],[2417,18],[2420,20],[2423,20],[2428,31],[2430,20],[2434,24],[2441,32],[2447,20],[2448,0],[2449,25],[2450,27],[2452,7],[2453,31],[2455,20],[2458,24],[2461,20],[2463,30],[2467,20],[2472,20],[2480,24],[2485,31],[2486,21],[2488,27],[2496,20],[2497,19],[2504,23],[2507,16],[2512,31],[2518,18],[2549,31],[2550,20],[2554,18],[2556,24],[2561,24],[2562,26],[2572,29],[2580,21],[2590,18],[2594,16],[2595,32],[2599,20],[2603,16],[2610,19],[2628,21],[2632,25],[2638,17],[2643,17],[2649,29],[2653,16],[2654,30],[2655,20],[2663,20],[2666,21],[2667,31],[2669,20],[2673,31],[2676,36],[2679,24],[2680,4],[2681,20],[2684,20],[2685,20],[2687,20],[2690,30],[2691,20],[2692,18],[2700,23],[2701,21],[2703,20],[2706,23],[2709,20],[2711,20],[2716,30],[2721,24],[2723,20],[2728,20],[2733,32],[2735,31],[2740,24],[2748,3],[2756,20],[2758,26],[2765,30],[2766,1],[2768,17],[2769,23],[2770,20],[2771,31],[2773,3],[2775,25],[2779,20],[2784,29],[2786,20],[2788,20],[2789,19],[2806,21],[2807,20],[2808,11],[2815,20],[2816,24],[2820,20],[2822,20],[2825,24],[2829,20],[2830,31],[2832,20],[2843,10],[2844,26],[2845,27],[2847,30],[2853,20],[2855,20],[2856,31],[2858,31],[2866,20],[2871,25],[2873,16],[2878,31],[2882,20],[2887,24],[2896,20],[2902,20],[2904,20],[2911,3],[2917,27],[2920,21],[2925,20],[2927,21],[2940,16],[2945,20],[2946,20],[2950,20],[2951,20],[2955,20],[2956,31],[2962,24],[2995,20],[3000,16],[3001,20],[3003,24],[3007,16],[3014,20],[3016,21],[3021,32],[3024,24],[3027,16],[3033,30],[3035,21],[3036,21],[3042,12],[3045,32],[3046,20],[3050,31],[3051,24],[3068,31],[3072,25],[3080,23],[3086,24],[3088,21],[3089,24],[3092,24],[3096,24],[3106,21],[3107,30],[3109,23],[3112,36],[3114,36],[3119,16],[3124,16],[3129,16],[3138,17],[3148,39],[3150,39],[3153,21],[3156,25],[3163,21],[3164,21],[3165,21],[3169,16],[3172,16],[3178,24],[3179,33],[3188,16],[3191,20],[3194,31],[3196,16],[3197,20],[3200,30],[3205,25],[3207,17],[3209,20],[3211,24],[3213,16],[3214,20],[3216,20],[3218,30],[3222,26],[3223,20],[3232,32],[3235,24],[3238,30],[3239,20],[3241,20],[3242,31],[3244,16],[3245,20],[3248,18],[3249,30],[3251,30],[3258,30],[3260,21],[3264,16],[3267,24],[3271,27],[3274,32],[3277,18],[3281,24],[3282,26],[3284,24],[3285,17],[3290,31],[3295,20],[3296,24],[3302,21],[3304,24],[3307,24],[3309,26],[3318,21],[3326,17],[3328,30],[3330,20],[3332,20],[3336,16],[3350,15],[3356,21],[3359,16],[3360,3],[3363,24],[3371,21],[3372,21],[3374,17],[3375,20],[3381,24],[3383,30],[3391,20],[3393,24],[3394,16],[3399,25],[3412,16],[3414,21],[3420,16],[3421,18],[3422,20],[3438,24],[3444,21],[3447,20],[3450,20],[3452,27],[3454,21],[3455,24],[3463,20],[3464,16],[3466,20],[3467,27],[3469,16],[3474,20],[3476,21],[3478,40],[3483,40],[3495,17],[3497,24],[3500,16],[3503,32],[3504,21],[3508,24],[3512,7],[3516,20],[3517,16],[3521,16],[3535,31],[3537,24],[3539,20],[3550,20],[3552,18],[3559,30],[3560,20],[3562,20],[3565,26],[3566,21],[3573,24],[3576,24],[3579,26],[3580,24],[3581,32],[3582,30],[3588,24],[3590,20],[3592,20],[3606,38],[3609,31],[3610,20],[3621,20],[3623,20],[3625,20],[3627,21],[3630,24],[3634,20],[3637,20],[3646,20],[3648,31],[3654,19],[3655,31],[3660,20],[3666,31],[3672,20],[3678,31],[3680,18],[3681,20],[3684,21],[3687,18],[3692,21],[3696,20],[3699,31],[3703,21],[3710,32],[3713,20],[3716,20],[3717,17],[3720,25],[3729,29],[3732,23],[3734,30],[3740,24],[3742,21],[3747,24],[3749,20],[3750,24],[3753,20],[3770,29],[3785,31],[3787,20],[3789,20],[3800,17],[3806,24],[3807,20],[3809,20],[3810,20],[3812,3],[3819,18],[3830,20],[3838,20],[3839,31],[3840,20],[3841,20],[3855,24],[3857,31],[3861,23],[3864,24],[3875,20],[3876,31],[3878,31],[3879,29],[3881,26],[3883,33],[3890,26],[3892,31],[3894,30],[3895,20],[3896,31],[3905,24],[3916,17],[3920,19],[3923,32],[3928,31],[3932,31],[3938,18],[3939,32],[3943,26],[3945,20],[3947,20],[3950,31],[3958,20],[3966,24],[3967,24],[3969,20],[3972,21],[3974,20],[3975,31],[3978,10],[3985,20],[3987,29],[3992,24],[3999,20],[4003,25],[4010,21],[4013,20],[4019,20],[4020,31],[4022,16],[4028,29],[4032,20],[4045,31],[4050,21],[4052,31],[4059,20],[4063,21],[4069,33],[4071,20],[4073,20],[4074,17],[4076,31],[4078,16],[4079,33],[4087,31],[4094,20],[4096,23],[4098,17],[4105,21],[4112,20],[4127,20],[4129,19],[4131,18],[4133,18],[4137,24],[4140,26],[4141,18],[4144,24],[4145,20],[4147,20],[4157,21],[4159,20],[4160,19],[4161,20],[4163,30],[4166,16],[4169,24],[4174,24],[4178,20],[4180,20],[4184,17],[4186,20],[4192,24],[4198,3],[4200,21],[4201,31],[4206,20],[4207,31],[4213,24],[4215,20],[4219,20],[4230,16],[4231,11],[4238,20],[4239,20],[4246,20],[4258,32],[4261,16],[4262,20],[4269,24],[4283,20],[4287,20],[4297,25],[4299,16],[4302,16],[4305,24],[4310,24],[4318,24],[4321,16],[4323,20],[4324,20],[4340,23],[4345,32],[4347,24],[4352,33],[4359,20],[4364,31],[4376,24],[4381,21],[4395,20],[4398,24],[4403,30],[4404,20],[4405,11],[4408,21],[4417,31],[4424,36],[4442,20],[4447,20],[4448,20],[4455,30],[4458,16],[4468,16],[4476,20],[4477,3],[4479,21],[4482,20],[4485,20],[4488,31],[4492,32],[4494,20],[4498,21],[4499,20],[4512,21],[4514,29],[4531,20],[4533,24],[4535,19],[4540,21],[4547,20],[4549,30],[4550,24],[4558,20],[4567,20],[4568,25],[4581,21],[4582,23],[4584,20],[4590,24],[4597,20],[4598,20],[4599,30],[4601,18],[4602,21],[4605,24],[4618,20],[4619,30],[4620,16],[4621,30],[4626,16],[4627,24],[4628,21],[4634,21],[4637,20],[4638,30],[4639,30],[4646,30],[4649,20],[4652,21],[4654,31],[4661,31],[4662,18],[4664,24],[4666,32],[4673,31],[4678,16],[4681,32],[4685,20],[4688,32],[4690,20],[4695,16],[4700,21],[4706,26],[4707,24],[4708,16],[4711,20],[4713,21],[4716,16],[4718,31],[4725,31],[4733,24],[4734,20],[4740,20],[4741,20],[4745,20],[4756,32],[4769,20],[4772,20],[4773,30],[4791,31],[4793,24],[4795,20],[4797,20],[4809,31],[4812,16],[4816,24],[4822,31],[4833,20],[4838,16],[4840,2],[4841,16],[4843,16],[4848,20],[4853,31],[4857,21],[4860,20],[4862,23],[4870,21],[4872,30],[4876,20],[4882,27],[4888,21],[4889,32],[4896,20],[4898,21],[4903,31],[4906,20],[4908,30],[4913,20],[4915,20],[4918,31],[4919,16],[4922,24],[4925,16],[4929,18],[4943,24],[4945,30],[4946,16],[4948,18],[4951,20],[4952,31],[4956,3],[4958,16],[4959,16],[4960,21],[4967,27],[4973,20],[4974,21],[4981,19],[4982,20],[4990,24],[4992,26],[4996,20],[4997,20],[4998,3],[5004,20],[5008,20],[5012,20],[5014,24],[5030,0],[5031,17],[5032,3],[5038,21],[5045,20],[5050,30],[5052,24],[5054,20],[5056,20],[5062,6],[5068,32],[5075,23],[5082,17],[5089,31],[5095,9],[5096,21],[5105,31],[5108,20],[5110,24],[5111,21],[5125,20],[5134,20],[5140,23],[5149,20],[5153,20],[5159,24],[5171,16],[5180,41],[5181,31],[5185,33],[5192,23],[5193,20],[5195,19],[5197,20],[5206,31],[5211,21],[5226,16],[5230,24],[5237,24],[5251,31],[5265,16],[5268,20],[5277,14],[5278,14],[5279,14],[5291,14],[5298,20],[5305,16],[5309,31],[5315,20],[5318,3],[5324,27],[5326,20],[5331,26],[5334,16],[5341,20],[5347,20],[5348,27],[5349,21],[5355,20],[5365,31],[5366,25],[5368,20],[5369,31],[5373,31],[5378,20],[5379,19],[5382,16],[5387,20],[5389,20],[5390,20],[5392,20],[5394,31],[5395,19],[5397,20],[5400,20],[5402,20],[5406,21],[5409,30],[5411,25],[5412,19],[5413,21],[5419,23],[5422,16],[5433,20],[5442,16],[5443,17],[5449,24],[5451,31],[5456,20],[5457,31],[5458,20],[5459,20],[5460,25],[5461,31],[5462,20],[5466,20],[5467,20],[5471,17],[5473,24],[5474,26],[5475,20],[5481,24],[5484,20],[5487,31],[5492,20],[5499,23],[5500,16],[5503,17],[5504,21],[5506,24],[5509,3],[5510,20],[5517,20],[5519,31],[5520,24],[5523,16],[5524,20],[5529,20],[5535,20],[5536,16],[5537,16],[5539,31],[5541,3],[5552,20],[5556,30],[5557,16],[5558,21],[5560,24],[5561,32],[5564,20],[5568,20],[5570,20],[5573,20],[5577,16],[5582,3],[5583,24],[5589,20],[5590,21],[5594,20],[5599,30],[5601,24],[5603,24],[5609,21],[5615,24],[5616,20],[5617,20],[5619,42],[5624,20],[5628,16],[5633,20],[5636,31],[5637,24],[5639,31],[5642,20],[5644,29],[5646,16],[5650,20],[5656,21],[5659,24],[5663,20],[5664,20],[5668,20],[5675,20],[5681,20],[5684,21],[5687,31],[5693,20],[5695,23],[5705,20],[5706,39],[5707,24],[5708,20],[5709,24],[5710,24],[5714,20],[5716,32],[5722,16],[5723,3],[5731,20],[5736,19],[5742,31],[5744,23],[5748,27],[5758,20],[5763,24],[5765,31],[5772,23],[5776,20],[5779,24],[5781,20],[5782,31],[5785,20],[5787,21],[5788,30],[5791,20],[5794,20],[5801,31],[5803,20],[5807,23],[5813,20],[5814,17],[5822,30],[5825,20],[5826,20],[5827,21],[5831,21],[5833,31],[5834,23],[5835,20],[5836,20],[5837,31],[5840,20],[5842,20],[5849,31],[5859,20],[5860,32],[5864,21],[5867,3],[5869,31],[5872,30],[5876,18],[5877,20],[5879,20],[5881,20],[5882,20],[5885,20],[5886,31],[5888,20],[5889,24],[5893,32],[5894,16],[5895,31],[5896,32],[5897,20],[5899,20],[5903,31],[5909,20],[5917,31],[5918,20],[5920,36],[5921,20],[5925,25],[5926,23],[5927,31],[5928,23],[5929,5],[5930,24],[5931,19],[5932,20],[5933,20],[5936,31],[5939,21],[5941,19],[5945,20],[5948,20],[5949,31],[5950,23],[5952,31],[5957,31],[5959,0],[5961,24],[5964,24],[5970,27],[5971,32],[5973,24],[5977,32],[5980,39],[5983,25],[5985,33],[5986,31],[5987,3],[5990,24],[5991,20],[5992,23],[5993,20]]);
-for(const row of catalogRows){
- const i=negativeCatalogById.get(Number(row["事件ID"].slice(1)));
- if(i!==undefined)["一级分类","二级分类","三级分类"].forEach((key,level)=>{row[key]=negativeCatalogPaths[i][level]});
+const novemberLegacyDigest="03e738bd03cd527485a476a1d366117bb074b4a9e95f1c4dd20bcdb4d33f167f";
+let catalogSourceMode="auto";
+const scopedLocal=()=>!source.demo&&source.rows.length>0;
+const hasCatalogLabels=data=>data.rows.some(row=>row["业务一级"]||row["校对业务一级"]);
+const catalogByEvent=new Map(catalogRows.map(row=>[row["事件ID"],row]));
+const catalogSourceFields=[...BUSINESS_FIELDS,"业务分类代码","业务分类状态","主意图"];
+async function restoreNovemberLabels(data){
+ if(data.demo||data.rows.length!==catalogRows.length||hasCatalogLabels(data)||!globalThis.crypto?.subtle)return data;
+ const keys=["事件ID","首条时间","聊天类型","外部消息原表行号"];
+ const sequence=data.rows.map(row=>keys.map(k=>String(row[k]||""))).sort((a,b)=>a[0].localeCompare(b[0],"en"));
+ let result;
+ try{result=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(sequence)))}catch{return data}
+ const digest=Array.from(new Uint8Array(result),x=>x.toString(16).padStart(2,"0")).join("");
+ if(digest!==novemberLegacyDigest)return data;
+ return {...data,catalogRestored:true,headers:[...new Set([...data.headers,...catalogSourceFields])],rows:data.rows.map(row=>{
+  const known=catalogByEvent.get(row["事件ID"]);
+  return {...row,...Object.fromEntries(catalogSourceFields.map(key=>[key,known[key]]))};
+ })};
+}
+function businessImported(){
+ return scopedLocal()&&(catalogSourceMode==="local"||catalogSourceMode==="auto"&&hasCatalogLabels(source));
 }
 const scopeBusinessRows=()=>businessImported()?source.rows:catalogRows;
-let negativeLens=false;
-const negativePath=row=>[category(row)||"一级归因待核",category(row,2)||"二级归因待核",category(row,3)||"三级归因待核"];
-const lookupPath=row=>negativeLens?negativePath(row):catalogPath(row);
-const catalogEligible=row=>!negativeLens||decision(row)==="负反馈";
-const bugPaths=[["BUG","支付与订单","回调并发覆盖"],["BUG","支付与订单","状态机错误"],["BUG","票务","状态同步缺陷"],["BUG","票务","字段校验错误"],["BUG","报表与权益","漏算或重复计数"],["BUG","报表与权益","扣减逻辑缺陷"]];
-function availableNegativePaths(){
- return [...CATEGORIES.map(name=>[name]),...fixedNegativePaths(),...negativeCatalogPaths.map(r=>r.map((v,i)=>v||["一级归因待核","二级归因待核","三级归因待核"][i])),...scopeBusinessRows().filter(r=>decision(r)==="负反馈").map(negativePath)];
+function classifyTag(row){
+ const filter=$("catalog-decision").value;
+ return !filter||decision(row)===filter;
 }
-const negativeDefinitions={
- "客服问题":"有具体回应迟延、配置差错或人员交接问题。查看请求、回复、承诺或操作依据。",
- "产品问题":"业务功能缺失、流程受限或功能结果异常。若仅有现象，具体根因仍需核对。",
- "硬件问题":"有终端、采集器或外设故障现象。卡死、黑屏、无信号等需要关联到设备。",
- "第三方问题":"有关联回复、错误回执或平台告知，证据指向第三方异常或能力限制。",
- "BUG":"需要可信技术确认或代码缺陷证据。用户提到 BUG 时先核查实际异常。",
- "一级归因待核":"负反馈已成立，现有证据不足以确定一级原因。"
-};
+function renderCatalogSource(){
+ const control=$("catalog-source");
+ const local=businessImported();
+ control.replaceChildren(option("snapshot","11 月已分类明细"),...(scopedLocal()?[option("local","本地批次："+source.name)]:[]));
+ control.value=local?"local":"snapshot";
+ if(local){
+  text("dataset",source.name);
+  text("business-note",source.catalogRestored?"已核对并补回此旧版批次的 11 月分类。既有标注、校对记录和证据均可继续使用。":hasCatalogLabels(source)?"全部事件共用业务三级分类。「负反馈标注」只筛选对应事件。":"此本地批次尚无分类结果。可以逐条补分，或切回「11 月已分类明细」查看原统计。");
+ }else{
+  text("dataset","2026 年 11 月 1 日至 30 日 · 已分类明细");
+  text("business-note",scopedLocal()&&!hasCatalogLabels(source)?"本地旧批次缺少业务分类字段。当前显示 11 月已分类明细，可从数据范围切换批次。":"按业务分类浏览全部对话。选择「负反馈」可在同一分类下筛选对应事件。");
+ }
+ text("mode",local?"本地分类批次":"11 月分类索引");$("mode").className="pill "+(local?"done":"demo");
+}
 let lookupPage=1, lookupIntent="";
 const catalogPath=row=>BUSINESS_FIELDS.map((_,i)=>getBusiness(row,i));
 const underPath=(path,prefix)=>prefix.every((value,i)=>path[i]===value);
@@ -984,9 +941,7 @@ function chooseBusiness(path,intent="",scroll=false){
  if(scroll)$("business-events").scrollIntoView({block:"start",behavior:"smooth"});
 }
 function renderSelectors(){
- const paths=negativeLens
-  ? availableNegativePaths()
-  : [...catalogRules.map(r=>r.slice(1,4)),...scopeBusinessRows().map(catalogPath)];
+ const paths=[...catalogRules.map(rule=>rule.slice(1,4)),...scopeBusinessRows().map(catalogPath)];
  for(let i=0;i<3;i++){
   const select=$("catalog-l"+(i+1));
   const labels=[...new Set(paths.filter(p=>underPath(p,businessPath.slice(0,i))).map(p=>p[i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
@@ -995,14 +950,8 @@ function renderSelectors(){
   select.value=businessPath[i]||"";
   select.disabled=i>businessPath.length||!labels.length;
  }
- const rule=!negativeLens&&businessPath.length===3?catalogRules.find(r=>underPath(r.slice(1,4),businessPath)):null;
- const negativeRule=negativeLens&&negativeDefinitions[businessPath[0]];
- $("catalog-definition").hidden=!rule&&!negativeRule;
- if(negativeRule){
-  text("catalog-definition-title",businessPath.join(" / "));
-  text("catalog-definition-standard",negativeRule);
-  text("catalog-definition-keywords","");
- }
+ const rule=businessPath.length===3?catalogRules.find(r=>underPath(r.slice(1,4),businessPath)):null;
+ $("catalog-definition").hidden=!rule;
  if(rule){
   text("catalog-definition-title",rule[0]+" "+rule[3]);
   text("catalog-definition-standard",rule[4]);
@@ -1010,30 +959,30 @@ function renderSelectors(){
  }
 }
 function displayEvent(row){
- if(businessImported()){openDetail(row,negativeLens?"negative":"business");return}
+ if(businessImported()){openDetail(row);return}
  text("catalog-event-title",row["事件ID"]);
  const d=el("dl","","refs");
  for(const [label,value] of [
   ["日期",row["首条时间"]],["聊天类型",row["聊天类型"]],["业务分类",catalogPath(row).join(" / ")],
-  ["主意图",row["主意图"]],["分类状态",row["业务分类状态"]],["负反馈初判",decision(row)],["负反馈归因",decision(row)==="负反馈"?negativePath(row).join(" / "):"—"]
- ]){if(negativeLens||!["负反馈初判","负反馈归因"].includes(label))d.append(el("dt",label),el("dd",value||"—"))}
+  ["主意图",row["主意图"]],["分类状态",row["业务分类状态"]],["负反馈标注",decision(row)]
+ ])d.append(el("dt",label),el("dd",value||"—"));
  $("catalog-event-data").replaceChildren(d);
  $("catalog-event-dialog").showModal();
 }
 function renderBusinessEvents(){
  const q=$("catalog-query").value.trim().toLocaleLowerCase(), d=$("catalog-decision").value;
  const rows=scopeBusinessRows().filter(row=>{
-  if(!inScope(row)||!catalogEligible(row)||!underPath(lookupPath(row),businessPath))return false;
+  if(!inScope(row)||!underPath(catalogPath(row),businessPath))return false;
   if(lookupIntent&&row["主意图"]!==lookupIntent||d&&decision(row)!==d)return false;
   if(!q)return true;
-  return [row["事件ID"],...catalogPath(row),...(decision(row)==="负反馈"?negativePath(row):[]),row["校对业务分类代码"]||row["业务分类代码"],row["主意图"],row["业务关键词"],row["业务证据行号"],row["外部证据摘要"]].map(v=>v||"").join(" ").toLocaleLowerCase().includes(q)
+  return [row["事件ID"],...catalogPath(row),row["校对业务分类代码"]||row["业务分类代码"],row["主意图"],row["业务关键词"],row["业务证据行号"],row["外部证据摘要"]].map(v=>v||"").join(" ").toLocaleLowerCase().includes(q)
  });
  const size=15,pages=Math.max(1,Math.ceil(rows.length/size));
  lookupPage=Math.max(1,Math.min(lookupPage,pages));
  const results=rows.slice((lookupPage-1)*size,lookupPage*size).map(row=>{
   const tr=el("tr"),id=el("td"),idButton=el("button",row["事件ID"],"event-button");
   idButton.type="button";idButton.addEventListener("click",()=>displayEvent(row));id.append(idButton,el("span",dateOf(row)||"日期未知","subtext"));
-  const paths=lookupPath(row);const desc=el("td"), title=el("div",paths[2],"catalog-leaf");
+  const paths=catalogPath(row);const desc=el("td"), title=el("div",paths[2],"catalog-leaf");
   desc.append(title,el("span",paths.slice(0,2).join(" / "),"subtext"));
   
   const evidence=el("td"), excerpt=row["外部证据摘要"]||row["业务分类状态"]||"未标注";
@@ -1042,7 +991,7 @@ function renderBusinessEvents(){
   const outcome=el("td","","catalog-feedback-status"),choice=decision(row);outcome.append(pill(choice,stateStyle(choice)));
   tr.append(id,desc,el("td",row["主意图"]||"意图待核"),outcome,evidence);return tr;
  });
- if(!results.length){const tr=el("tr"),td=el("td","当前筛选条件下没有对话事件。","empty");td.colSpan=negativeLens?5:4;tr.append(td);results.push(tr)}
+ if(!results.length){const tr=el("tr"),td=el("td","当前筛选条件下没有对话事件。","empty");td.colSpan=5;tr.append(td);results.push(tr)}
  $("catalog-events-body").replaceChildren(...results);
  text("catalog-results",num(rows.length)+" 条事件");
  text("catalog-page",lookupPage+" / "+pages);
@@ -1062,108 +1011,77 @@ function wireCatalog(){
  $("catalog-clear").addEventListener("click",()=>{$("catalog-query").value="";$("catalog-decision").value="";chooseBusiness([])});
  $("catalog-clear-intent").addEventListener("click",()=>{lookupIntent="";lookupPage=1;renderBusinessEvents()});
  $("catalog-query").addEventListener("input",()=>{lookupPage=1;renderBusinessEvents()});
- $("catalog-decision").addEventListener("change",()=>{lookupPage=1;renderBusinessEvents()});
+ $("catalog-decision").addEventListener("change",()=>{lookupPage=1;renderBusiness()});
+ $("catalog-source").addEventListener("change",()=>{catalogSourceMode=$("catalog-source").value;clearScope();$("catalog-query").value="";$("catalog-decision").value="";chooseBusiness([])});
  $("catalog-prev").addEventListener("click",()=>{lookupPage--;renderBusinessEvents()});
  $("catalog-next").addEventListener("click",()=>{lookupPage++;renderBusinessEvents()});
  $("catalog-import-evidence").addEventListener("click",()=>{$("catalog-event-dialog").close();$("open-import").click()});
 }
 
-let detailLens="negative";
 const BUSINESS_REVIEW=["校对业务一级","校对业务二级","校对业务三级"];
-const BUSINESS_META=["校对业务分类代码","业务校对时间","业务校对说明","分类口径版本","归因口径版本"];
-const TAXONOMY_VERSION="2026-12-09 V1";
-function validatePrefix(path, expected){return expected.every((x,i)=>path[i]===x)}
-function chooseOptions(select,labels,value,legacy=false){
- const set=[...new Set(labels.filter(Boolean))];
- select.replaceChildren(option("","请选择"),...set.sort((a,b)=>a.localeCompare(b,"zh-CN")).map(k=>option(k)));
- if(value&&!set.includes(value)&&legacy)select.append(option(value,value+"（历史标签）"));
- select.value=value&&(set.includes(value)||legacy)?value:"";
+const BUSINESS_META=["校对业务分类代码","业务校对时间","业务校对说明","分类口径版本"];
+const TAXONOMY_VERSION="V1.0";
+const nativeBusinessPath=row=>BUSINESS_FIELDS.map((key,i)=>row[BUSINESS_REVIEW[i]]||row[key]||"");
+const currentReviewPath=()=>[1,2,3].map(i=>$("review-l"+i).value);
+function effectiveBusinessQuality(row){
+ const code=row["校对业务分类代码"];
+ if(!code)return row["业务分类状态"]||"未标注";
+ return code.startsWith("U")?"待核":code.endsWith("90")?"环节待核":"明确匹配";
 }
-function nativeBusinessPath(row){return BUSINESS_FIELDS.map((key,i)=>row[BUSINESS_REVIEW[i]]||row[key]||"")}
-function nativeNegativePath(row){return [category(row),category(row,2),category(row,3)]}
-function fixedNegativePaths(){
- const supplemental=[
-  ["客服问题","服务时效与接续","人员交接无人接续"],["客服问题","配置操作","客服配置错或漏配"],["客服问题","配置操作","配置执行延迟"],
-  ["第三方问题","微信","接口异常或服务限制"],["第三方问题","慧穗","开票接口异常"],["第三方问题","诺诺","开票或送达异常"],
-  ["第三方问题","支付宝","接口异常或服务限制"],["第三方问题","其他第三方","平台异常或服务限制"],
-  ["产品问题","功能缺失或范围限制","缺少入口或所需能力"],["产品问题","功能不全或流程不便","缺少批量、自助或筛选能力"]
- ];
- return [...negativeCatalogPaths.filter(p=>p[0]!=="一级归因待核"&&CATEGORIES.includes(p[0])&&p.every(Boolean)),...bugPaths,...supplemental];
-}
-function currentReviewPath(){
- return [1,2,3].map(i=>$("review-l"+i).value);
-}
-function exactControlledPath(path,list){return list.find(entry=>validatePrefix(entry,path)&&path.length===3&&path.every(Boolean))}
 function renderChoices(){
  if(!active)return;
- const business=detailLens==="business",allowed=business||$("review-decision").value==="负反馈";
- const list=business?catalogRules.map(r=>r.slice(1,4)):fixedNegativePaths();
- const original=business?nativeBusinessPath(active):nativeNegativePath(active);
- const requested=currentReviewPath(),path=[];
+ const old=nativeBusinessPath(active), requested=currentReviewPath(),path=[];
  for(let i=0;i<3;i++){
   const field=$("review-l"+(i+1));
-  const levels=i===0&&!business?CATEGORIES:list.filter(row=>validatePrefix(row,path)).map(row=>row[i]);
-  const canShowLegacy=requested[i]===original[i]&&validatePrefix(original,path);
-  chooseOptions(field,levels,requested[i],canShowLegacy);
-  field.disabled=!allowed||i>0&&(!path[i-1]||!business&&path[0]==="一级归因待核");
+  const labels=[...new Set(catalogRules.filter(rule=>underPath(rule.slice(1,4),path)).map(rule=>rule[i+1]))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
+  field.replaceChildren(option("","请选择"),...labels.map(label=>option(label)));
+  if(requested[i]&&requested[i]===old[i]&&underPath(old,path)&&!labels.includes(requested[i]))field.append(option(requested[i],requested[i]+"（历史标签）"));
+  field.value=requested[i];
+  field.disabled=i>0&&!path[i-1];
   path.push(field.value);
  }
- const rule=business?catalogRules.find(r=>validatePrefix(r.slice(1,4),path)&&path.every(Boolean)):null;
- text("review-standard",business?(rule?rule[0]+" · "+rule[4]:"按这条对话实际在办的事选择。业务对象仍不明确时选「待核对话」。"):!allowed?"确认实际受阻、结果异常或服务落差后，再选择负反馈归因。":negativeDefinitions[path[0]]||"先判断是否有已发生的问题，再按证据区分责任侧。归因不明时选「一级归因待核」。");
+ const rule=path.every(Boolean)&&catalogRules.find(r=>underPath(r.slice(1,4),path));
+ text("review-standard",rule?rule[0]+" · "+rule[4]:"按用户实际在办的事选择三级业务路径。对象不明时请选择「待核对话」。");
 }
 function setReviewFields(row){
- const business=detailLens==="business",original=business?nativeBusinessPath(row):nativeNegativePath(row);
- for(const [i,name] of (business?["一级业务域","二级流程","三级事项"]:["一级负反馈归因","二级负反馈分类","三级负反馈分类"]).entries())text("review-label-"+(i+1),name);
- text("review-heading",business?"业务分类校对":"负反馈判定与归因校对");
- text("review-submit",business?"保存业务分类":"保存负反馈判定");
- $("review-decision-wrap").hidden=business;
  $("review-decision").value=decision(row)==="未识别"?"":decision(row);
+ const original=nativeBusinessPath(row);
  for(let i=0;i<3;i++){
   const field=$("review-l"+(i+1));field.replaceChildren(option("","请选择"));
   if(original[i])field.append(option(original[i]));
   field.value=original[i];
  }
- $("review-note").value=business?row["业务校对说明"]||"":row["校对说明"]||row["人工修订"]||"";
+ $("review-note").value=row["业务校对说明"]||row["校对说明"]||row["人工修订"]||"";
  renderChoices();
 }
 function getReviewPatch(row){
  const path=currentReviewPath(),note=$("review-note").value.trim(),at=new Date().toISOString();
- if(detailLens==="business"){
-  const exact=catalogRules.find(rule=>validatePrefix(rule.slice(1,4),path)&&path.every(Boolean));
-  if(!exact)throw Error("请选择词典中的三级业务路径，证据不足时使用待核类。");
-  return {...Object.fromEntries(BUSINESS_REVIEW.map((key,i)=>[key,path[i]])),"校对业务分类代码":exact[0],"业务校对时间":at,"业务校对说明":note,"分类口径版本":TAXONOMY_VERSION};
- }
  const d=$("review-decision").value;
- if(!d)throw Error("请选择事件判定。");
- let values=["","",""];
- if(d==="负反馈"){
-  if(path[0]==="一级归因待核")values=["一级归因待核","",""];
-  else{
-   const unchanged=path.every(Boolean)&&validatePrefix(nativeNegativePath(row),path);
-   if(!exactControlledPath(path,fixedNegativePaths())&&!unchanged)throw Error("请选择词典中的三级负反馈路径，归因不明可选「一级归因待核」。");
-   values=path;
-  }
+ const old=nativeBusinessPath(row), changed=path.some((name,i)=>name!==old[i]);
+ const rule=path.every(Boolean)&&catalogRules.find(r=>underPath(r.slice(1,4),path));
+ if(changed&&!rule)throw Error("请选完整的三级业务路径。证据不足时可选择待核类。");
+ if(!rule&&!d&&!note)throw Error("请选择业务分类或负反馈标注后再保存。");
+ const patch={};
+ if(rule){
+  BUSINESS_REVIEW.forEach((key,i)=>{patch[key]=path[i]});
+  Object.assign(patch,{"校对业务分类代码":rule[0],"业务校对时间":at,"分类口径版本":TAXONOMY_VERSION});
  }
- return {"最终判定":d,"校对一级":values[0],"校对二级":values[1],"校对三级":values[2],"工作台校对状态":"已校对","校对时间":at,"校对说明":note,"归因口径版本":TAXONOMY_VERSION};
-}
-
-function effectiveBusinessQuality(row){
- const code=row["校对业务分类代码"];
- if(!code)return row["业务分类状态"]||"未标注";
- return code.startsWith("U")?"待核":code.endsWith("90")?"环节待核":"明确匹配";
+ if(d)Object.assign(patch,{"最终判定":d,"工作台校对状态":"已校对","校对时间":at});
+ if(note!==String(row["业务校对说明"]||row["校对说明"]||row["人工修订"]||""))patch["业务校对说明"]=note;
+ return patch;
 }
 
 for(const b of document.querySelectorAll("[data-view]"))b.addEventListener("click",()=>setView(b.dataset.view));
 for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>b.closest("dialog").close());
 $("to-reviews").addEventListener("click",()=>setView("reviews"));
 for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).addEventListener(id==="query"?"input":"change",()=>{page=1;renderQueue()});
-$("class-filter").append(...CATEGORIES.map(k=>option(k)));
+$("class-filter").append(...[...new Set(catalogRules.map(rule=>rule[1])),"未标注业务"].map(name=>option(name)));
 $("prev").addEventListener("click",()=>{page--;renderQueue()});
 $("next").addEventListener("click",()=>{page++;renderQueue()});
 function switchDataset(next){
  source=next;clearScope();businessPath=[];businessFilter=null;lookupPage=1;lookupIntent="";$("catalog-query").value="";$("catalog-decision").value="";
  for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).value="";
- setView(view==="negative"?"negative":"business");
+ catalogSourceMode="auto";setView("business");
 }
 $("open-import").addEventListener("click",()=>{
  $("import-form").reset();text("import-error","");
@@ -1183,7 +1101,7 @@ $("import-form").addEventListener("submit",async e=>{
  const submit=e.submitter;submit.disabled=true;submit.textContent="正在处理…";
  try{
   await new Promise(resolve=>requestAnimationFrame(resolve));
-  const next=makeBatch(await readImportFile(f));let durable=false;
+  const next=makeBatch(await restoreNovemberLabels(await readImportFile(f)));let durable=false;
   if(next.origin==="raw"&&!next.rows.length)throw Error("未识别到可归并的外部业务事件。请检查发送人标记、日期和消息内容。");
   try{await writeBatch(next);durable=true}catch{}
   savedReal=next;switchDataset(next);$("import-dialog").close();
@@ -1210,8 +1128,8 @@ wireScope();wireBusiness();renderRules();setView("business");
 (async()=>{try{
  database=await openStore();library=await restoreLibrary();const saved=await restore();
  if(saved&&source===demo&&saved.rows?.length){
-  savedReal=makeBatch(saved);
-  if(!saved.id){try{await writeBatch(savedReal)}catch{}}
+  savedReal=makeBatch(await restoreNovemberLabels(saved));
+  if(savedReal!==saved&&(!saved.id||!saved.catalogRestored&&savedReal.catalogRestored)){try{await writeBatch(savedReal)}catch{}}
   switchDataset(savedReal);
  }
 }catch{database=null}})();
