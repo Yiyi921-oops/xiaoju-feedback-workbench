@@ -110,6 +110,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 .feedback-toggle[aria-pressed="true"]:hover{background:#ffe5e9;border-color:#e8a5af}
 .event-feedback{margin-top:5px}
 .context-message{white-space:pre-wrap}
+.context-speaker{color:var(--ink)}
 @media(max-width:1020px){.feedback-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){.feedback-compare-grid{grid-template-columns:1fr}.feedback-section-head{flex-wrap:wrap}.feedback-toolbar .actions{margin-left:auto}}
 
@@ -257,6 +258,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <div class="drawer-body"><div class="actions" id="detail-tags"></div>
 <h3 class="rule-line">对话原文</h3><ul class="context-list" id="context-list" hidden aria-label="对话原文时间线"></ul>
 <div id="detail-no-context" hidden><p id="detail-context-note" class="muted"></p><button class="btn" id="detail-import-evidence" type="button">导入含对话原文的文件</button></div>
+<div id="detail-missing-speaker" hidden><p class="muted">此批次有部分发言人姓名尚未保存。</p><button class="btn" id="detail-import-speakers" type="button">从原始文件补齐姓名</button></div>
 <section id="detail-summary" hidden><h3 class="rule-line">原话摘要</h3><div class="evidence" id="detail-text"></div></section>
 <dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">修改业务分类</h3>
 <div class="edit-grid">
@@ -481,7 +483,7 @@ function renderAll(){renderTop();if(view==="business")renderBusiness();if(view==
 function renderRules(){
  const method=el("article","","panel");method.append(el("h2","事件判定顺序"));
  const methodList=el("ol");
- for(const t of ["找到用户的具体业务诉求或实际问题。寒暄、附件占位和孤立呼叫不单独计算事件。","结合站点、订单、设备或明确引用，把同一事项的补充、追问和处理结果合并。明确不同业务对象时拆开。","有实际受阻、结果异常、需补救的操作差错或具体服务落差，判负反馈。正常咨询和常规代办判非负反馈。证据不足则待核。","按用户实际在处理的事项确定业务分类，负反馈标注独立记录。"])methodList.append(el("li",t));
+ for(const t of ["先识别发言人。姜朝昱、李富、陈奕、郭翱翔、黄春婷属于平台客服。客服回复用于理解商户诉求和处理结果。","找到用户的具体业务诉求或实际问题。寒暄、附件占位和孤立呼叫不单独计算事件。","结合站点、订单、设备或明确引用，把同一事项的补充、追问和处理结果合并。明确不同业务对象时拆开。","有实际受阻、结果异常、需补救的操作差错或具体服务落差，判负反馈。正常咨询和常规代办判非负反馈。证据不足则待核。","商户咨询为何不能开票，客服明确解释当前支付方式未配置开票时，按操作或规则咨询处理。已配置仍失败、系统报错和配置差错等实际异常仍可判负反馈。","按用户实际在处理的事项确定业务分类，负反馈标注独立记录。"])methodList.append(el("li",t));
  method.append(methodList);
  const keywords=el("article","","panel");keywords.append(el("h2","关键词与语义"));
  for(const t of ["阻塞：开不了、卡住、黑屏、未消单、无法交班。","延迟：一直开票中、到现在还没、催了几次。","差异：对不上、未到账、没优惠、不一致、没出二维码。","弱信号：有人吗、怎么回事、帮忙看下。回看关联证据再判定。","「关闭自动打印」是设置请求。「昨天不出票，今天好了」含实际历史异常。"])keywords.append(el("p",t));
@@ -508,6 +510,7 @@ function openDetail(row){
  text("detail-reason",row["判断依据"]||"");contextList(row);text("review-error","");setReviewFields(row);$("detail").showModal();
 }
 $("detail-import-evidence").addEventListener("click",()=>{$("detail").close();$("open-import").click()});
+$("detail-import-speakers").addEventListener("click",()=>{$("detail").close();$("open-import").click()});
 $("review-l1").addEventListener("change",()=>{$("review-l2").value="";$("review-l3").value="";renderChoices()});
 $("review-l2").addEventListener("change",()=>{$("review-l3").value="";renderChoices()});
 $("review-l3").addEventListener("change",renderChoices);
@@ -579,6 +582,22 @@ const thirdName=/(支付宝|慧穗|微信|诺诺|银联|易宝|滴滴|税局|税
 const techBug=/(?:技术|研发)(?:同学|侧|那边)?[，：\s]*(?:已)?(?:确认|定位).{0,12}(?:bug|程序缺陷|代码缺陷|回调覆盖)|(?:代码|程序).{0,7}(?:缺陷|并发覆盖)/i;
 const directThird=/(?:确认|定位|反馈|收到.{0,4}回执).{0,12}(?:支付宝|慧穗|微信|诺诺|银联|易宝|滴滴|税务平台).{0,10}(?:接口异常|接口报错|故障|系统繁忙|服务限制)|(?:支付宝|慧穗|微信|诺诺|银联|易宝|滴滴)(?:侧|端|接口|通道).{0,5}(?:故障|异常|超时|维护|报错)|税(?:务)?局.{0,5}(?:额度不足|系统维护)|税务平台.{0,5}(?:额度不足|系统维护)/;
 const strongConfig=/批量|自助|入口|按钮|筛选|不支持|缺少.{0,8}功能/;
+const platformSupportNames=new Set(["姜朝昱","李富","陈奕","郭翱翔","黄春婷"]);
+const internalMessageRoles=new Set(["平台客服","内部回复","内部回复候选"]);
+const invoiceQuestion=/为什么|为啥|怎么|如何|请问|是否|不支持|不可以/;
+const invoiceWords=/开票|发票/;
+const invoiceConfigOff=/(?:尚未|没有|没|未|不)(?:配置|设置|勾选|选择|开通|启用|开启).{0,10}(?:开票|发票)|(?:开票|发票).{0,12}(?:尚未|默认未|未|没有|没|未被)(?:配置|设置|勾选|选择|开通|启用|开启)|(?:关闭|禁用)(?:了)?(?:开票|发票)/;
+const invoiceFailureOverride=/报错|错误码|错误代码|显示.{0,8}(?:异常|错误)|投诉|系统故障|突然.{0,8}(?:无法|不支持|不能|开不了)|一直.{0,8}(?:开票中|处理中)|应开未开|应该.{0,6}(?:能|可以|支持)开票|错配|配置错|配错|漏配|操作错/;
+const invoiceAlreadyEnabled=/(?:已|已经|明明|原本|原先|以前|之前)(?!.{0,10}(?:尚未|未|没有|没|不)(?:配置|设置|开通|启用|开启|勾选|选择|能|可以|支持)).{0,10}(?:(?:能|可以|支持)开票|(?:配置|设置|开通|启用|开启|勾选|选择).{0,6}(?:开票|发票))|(?:开票|发票).{0,10}(?:已配置|已开启|已启用|已勾选|已开通)/;
+const invoiceConfigReason="客服说明当前支付方式未配置开票。该事件按开票配置或规则咨询处理。";
+const staffOnlyReason="负反馈触发语句来自平台客服回复，现有商户消息未提供独立异常证据。";
+function speakerName(value){
+ return String(value||"").normalize("NFKC").trim().replace(/\s*@(?:企业微信|微信)?$/,"").trim();
+}
+function speakerRole(sender){
+ if(platformSupportNames.has(speakerName(sender)))return "平台客服";
+ return /@(?:企业微信|微信)?$/.test(String(sender||"").normalize("NFKC").trim())?"外部用户":"内部回复";
+}
 function rawText(value){
  return value.replace(/^["“][\s\S]{0,3000}?["”]\s*[-—]{3,}\s*/,"").replace(/@[^\s@]+[\u2005\s]+/g,"").trim();
 }
@@ -615,6 +634,25 @@ function classifyMessage(text){
  const negative=!!(!ignored&&!metaOnly&&!confounding&&(serviceIssue.test(text)||(hit&&concrete)));
  const anchor=!!(!ignored&&!metaOnly&&(negative||(topic&&intent.test(text))||(text.length>=10&&/(?:帮我|麻烦把|请把|为什么|怎么操作|查一下)/.test(text))));
  return {topic:topic||"其他",stage,ids,sites,hit,ignored,metaOnly,negative,anchor,possible:!!(hit&&!negative&&!ignored&&!confounding)};
+}
+function invoiceRuleExplained(messages){
+ const merchantTexts=[];
+ let askedAboutInvoice=false,explained=false;
+ for(const msg of messages){
+  const message=rawText(msg.message);
+  if(msg.role==="外部用户"){
+   merchantTexts.push(message);
+   askedAboutInvoice||=invoiceWords.test(message)&&invoiceQuestion.test(message);
+  }else if(askedAboutInvoice&&internalMessageRoles.has(msg.role)&&invoiceConfigOff.test(message)){
+   explained=true;
+  }
+ }
+ if(!explained||messages.some(msg=>internalMessageRoles.has(msg.role)&&(techBug.test(msg.message)||directThird.test(msg.message))))return false;
+ return !merchantTexts.some(message=>{
+  if(invoiceFailureOverride.test(message)||invoiceAlreadyEnabled.test(message)||serviceIssue.test(message)||hardwareIssue.test(message)||directThird.test(message))return true;
+  const info=classifyMessage(message);
+  return info.negative&&!["发票","其他"].includes(info.topic)&&!invoiceWords.test(message);
+ });
 }
 const resultLabels={
  "红冲换开":"红冲／作废／换开受阻","发票交付":"收票或票据格式受阻","发票":"开具失败或开票记录异常",
@@ -657,10 +695,10 @@ function analyzeChat(raw,name,{windowMinutes=90,date1904=false}={}){
   if(type==="内部单聊"){counters.internalChat++;continue}
   const group=/群/.test(type);
   const key=group?"群:"+receiver:"单:"+[sender,receiver].sort().join("\u0001");
-  const external=/(?:@微信|@)$/.test(sender);
+  const role=speakerRole(sender),external=role==="外部用户";
   if(external)counters.external++;
   const clean=rawText(body), info=classifyMessage(clean);
-   messages.push({row,sender,receiver,body,text:clean,time,minutes:Date.parse(time.replace(" ","T")+"Z")/60000,key,type:group?"群聊":"外部单聊",external,info});
+   messages.push({row,sender,receiver,body,text:clean,time,minutes:Date.parse(time.replace(" ","T")+"Z")/60000,key,type:group?"群聊":"外部单聊",external,role,info});
  }
  messages.sort((a,b)=>a.minutes-b.minutes||b.row-a.row);
  const groups=new Map(),events=[],unbound=[];
@@ -700,18 +738,19 @@ function analyzeChat(raw,name,{windowMinutes=90,date1904=false}={}){
   group.active=candidate.length===group.active.length?group.active:group.active.filter(e=>m.minutes-e.last<=Math.max(windowMinutes*2,1440));
  }
  const rows=events.map((e,i)=>{
-  const negative=e.evidence.length>0;
-  const pending=!negative&&e.messages.some(m=>m.external&&m.info.possible);
-  const cat=negative?classification(e):["","","","",pending?"有疑似问题信号，需补充事实。":"未识别到明确负反馈，按业务咨询或代办候选记录。"];
+  const context=e.messages.map(m=>({row:m.row,time:m.time,speaker:speakerName(m.sender),role:m.role,link:m.link,message:m.body}));
+  const consultation=invoiceRuleExplained(context),negative=!consultation&&e.evidence.length>0;
+  const pending=!consultation&&!negative&&e.messages.some(m=>m.external&&m.info.possible);
+  const cat=negative?classification(e):["","","","",consultation?invoiceConfigReason:pending?"有疑似问题信号，需补充事实。":"未识别到明确负反馈，按业务咨询或代办候选记录。"];
   const first=e.messages[0], ext=e.messages.filter(m=>m.external), replies=e.messages.filter(m=>!m.external);
-  const inline=(e.evidence[0]||first);
+  const inline=negative?e.evidence[0]:first;
   return {
    "事件ID":"E"+String(i+1).padStart(5,"0"),"首条时间":e.first,"末条时间":e.end,"聊天类型":first.type,"会话代号":e.group.code,"会话名称":e.group.name,
-   "业务主题":e.topic,"负反馈初判":negative?"是":pending?"待核":"未识别","一级分类":cat[0],"二级分类":cat[1],"三级分类":cat[2],
-   "判断依据":cat[4],"关键词或证据":inline.info.hit,"外部证据摘要":inline.row+" "+cleanEvidence(inline.text),
-   "外部消息原表行号":ext.map(m=>m.row).join(" "),"负反馈证据行号":e.evidence.map(m=>m.row).join(" "),"相关回复候选行号":replies.map(m=>m.row).join(" "),
+   "业务主题":e.topic,"负反馈初判":consultation?"否":negative?"是":pending?"待核":"未识别","一级分类":cat[0],"二级分类":cat[1],"三级分类":cat[2],"主意图":consultation?"操作或规则咨询":"",
+   "判断依据":cat[4],"关键词或证据":consultation?"":inline.info.hit,"外部证据摘要":inline.row+" "+cleanEvidence(inline.text),
+   "外部消息原表行号":ext.map(m=>m.row).join(" "),"负反馈证据行号":negative?e.evidence.map(m=>m.row).join(" "):"","相关回复候选行号":replies.map(m=>m.row).join(" "),
    "处理结果":e.closed?"用户确认恢复":"未确认","校对状态":"待逐条校对","人工修订":"","初筛等级":cat[3],
-   "关联上下文":JSON.stringify(e.messages.map(m=>({row:m.row,time:m.time,role:m.external?"外部用户":"内部回复",link:m.link,message:m.body})))
+   "关联上下文":JSON.stringify(context)
   };
  });
  return {name,demo:false,headers:[...new Set([...columns,"会话名称",...ANALYSIS_FIELDS])],rows,origin:"raw",analysis:{...counters,windowMinutes,unique:seen.size,unbound},importedAt:new Date().toISOString()};
@@ -930,7 +969,11 @@ function renderRankings(rows){
 function readEventContext(row){
  try{
   const context=JSON.parse(row["关联上下文"]||"[]");
-  if(Array.isArray(context))return context.filter(msg=>msg&&typeof msg.message==="string"&&msg.message.trim());
+  if(Array.isArray(context))return context.filter(msg=>msg&&typeof msg.message==="string"&&msg.message.trim()).map(msg=>{
+   const exported=msg.speaker||msg.sender||msg["发言人"]||msg["发送人"]||"";
+   const speaker=speakerName(exported),role=platformSupportNames.has(speaker)?"平台客服":msg.role||speakerRole(exported);
+   return {...msg,speaker,role};
+  });
  }catch{}
  return [];
 }
@@ -939,10 +982,14 @@ function contextList(row){
  const target=$("context-list");target.replaceChildren();
  target.hidden=!messages.length;
  $("detail-no-context").hidden=Boolean(messages.length);
+ $("detail-missing-speaker").hidden=!messages.some(msg=>!msg.speaker);
  text("detail-context-note",messages.length?"":row["外部证据摘要"]?"当前文件有原话摘要。导入含原文的批次可查看逐条消息。":"当前事件没有保存逐条消息。请导入原始聊天或含原文的事件明细。");
  for(const msg of messages){
   const item=el("li","",msg.role==="外部用户"?"context-external":"context-internal");
-  item.append(el("div",[msg.time,msg.role,msg.row?"原表第 "+msg.row+" 行":"",msg.link].filter(Boolean).join(" · "),"subtext"),el("div",msg.message,"context-message"));
+  const heading=el("div","","subtext");
+  const meta=[msg.role,msg.time,msg.row?"原表第 "+msg.row+" 行":"",msg.link].filter(Boolean).join(" · ");
+  heading.append(el("strong",msg.speaker||"发言人未保存","context-speaker"),el("span"," · "+meta));
+  item.append(heading,el("div",msg.message,"context-message"));
   target.append(item);
  }
 }
@@ -964,6 +1011,12 @@ function readBatch(id){
   q.onsuccess=()=>q.result?resolve(q.result):reject(Error("当前浏览器找不到该批次。"));q.onerror=()=>reject(q.error);
  });
 }
+function readOriginal(id){
+ return new Promise((resolve,reject)=>{
+  const q=database.transaction("workbench").objectStore("workbench").get("original:"+id);
+  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);
+ });
+}
 function writeBatch(data,remember=true,original=null){
  linkFeedbackBatch(data);
  if(!database)return Promise.reject(Error("浏览器本地存储不可用"));
@@ -980,25 +1033,65 @@ function writeBatch(data,remember=true,original=null){
   tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("保存中断"));
  });
 }
-async function readImportFile(file,bytes){
- const win=Number($("analysis-window").value);
+async function decodeImportFile(file,bytes){
  bytes??=await file.arrayBuffer();
  if(/\.xlsx$/i.test(file.name)){
   const {matrix,date1904}=await readChatXlsx(bytes);
   const raw=readRawRows(matrix);
-  if(raw)return analyzeChat(raw,file.name,{windowMinutes:win,date1904});
+  if(raw)return {raw,date1904};
   const hi=matrix.slice(0,12).findIndex(r=>r.cells.includes("事件ID")&&r.cells.includes("负反馈初判"));
   if(hi<0)throw Error("未找到聊天明细或事件明细表头。");
   const headers=Array.from(matrix[hi].cells,x=>x||"");
   const data=matrix.slice(hi+1).filter(r=>r.cells.some(Boolean)).map(r=>Object.fromEntries(headers.map((k,i)=>[k,r.cells[i]||""])));
-  return {...parseDataset(csvString(headers,data),file.name),origin:"review"};
+  return {events:{...parseDataset(csvString(headers,data),file.name),origin:"review"}};
  }
  let input;
  try{input=new TextDecoder("utf-8",{fatal:true}).decode(bytes)}
  catch{input=new TextDecoder("gb18030").decode(bytes)}
  const matrix=parseCSV(input,true).map((cells,i)=>({row:i+1,cells}));
  const raw=readRawRows(matrix);
- return raw?analyzeChat(raw,file.name,{windowMinutes:win}):{...parseDataset(input,file.name),origin:"review"};
+ return raw?{raw,date1904:false}:{events:{...parseDataset(input,file.name),origin:"review"}};
+}
+function needsSpeakerBackfill(data){
+ return data.origin==="raw"&&data.rows.some(row=>readEventContext(row).some(msg=>!msg.speaker));
+}
+function backfillSpeakers(data,source,verifySource=false){
+ if(!source.raw)return null;
+ const rawByRow=new Map(source.raw.map(entry=>[entry.row,entry.values]));
+ let total=0,matched=0,changed=false;
+ const rows=data.rows.map(row=>{
+  let added=false;
+  const messages=readEventContext(row).map(msg=>{
+   total++;
+   const entry=rawByRow.get(Number(msg.row));
+   if(!entry)return msg;
+   const [sender,,,message,time]=entry;
+   const normalizedTime=parseChatTime(time,source.date1904);
+   if(!sender||!normalizedTime||normalizedTime!==parseChatTime(msg.time))return msg;
+   if(message.trim()!==msg.message.trim()&&cleanEvidence(rawText(message))!==msg.message.trim())return msg;
+   matched++;
+   if(msg.speaker)return msg;
+   added=true;
+   return {...msg,speaker:speakerName(sender),role:speakerRole(sender)};
+  });
+  if(!added)return row;
+  changed=true;
+  return {...row,"关联上下文":JSON.stringify(messages)};
+ });
+ if(verifySource&&(!total||matched/total<.98))return null;
+ return changed?{...data,rows}:data;
+}
+async function restoreArchivedSpeakers(data){
+ if(!database||!data.originalFiles?.length||!needsSpeakerBackfill(data))return data;
+ for(const id of data.originalFiles){
+  try{
+   const file=await readOriginal(id);
+   if(!file)continue;
+   const matched=backfillSpeakers(data,await decodeImportFile(file,file.bytes),true);
+   if(matched)return matched;
+  }catch{}
+ }
+ return data;
 }
 
 const catalogRules=[["F01","发票与税务","开票办理","单笔开票与补开","一笔消费或指定订单的开具、补开、失败或等待；强调多笔合并时归汇总。","发票、开票、专票、普票、电子票；补开、开一张、扫码开、怎么开、未开票、还没有开、没有开好、开了没、来不了发票、开不出、开具不了、开具失败、开票失败、不能开票、开票中、开不了票"],["F02","发票与税务","开票办理","汇总与批量开票","多笔订单汇为一张或按周期批量办理；已出发票的查询导出归记录。","汇总开票、批量开票、合并开票、月结开票、多笔订单、多笔消费；汇总、合并、批量、月结、额度怎么填、集中开、开票汇总、一次开、多个订单"],["F03","发票与税务","开票办理","专普票与抬头资料","票种选择、抬头资料录入或维护；已出票后换票优先归更正。","专票、普票、增值税专用、开票抬头、单位抬头、税号、纳税人识别号；专票、普票、抬头、公司名称、税号、填写、地址电话、开户行"],["F04","发票与税务","更正与交付","红冲与作废","取消既有发票或确认红字操作；若核心诉求是重开发票归换开。","红冲、冲红、作废、红字信息表；红冲、冲红、作废、红字、撤销发票、红冲单、红字确认"],["F05","发票与税务","更正与交付","换开与重开","已有发票需改票种、抬头或内容后重新开具，含换开失败与重复换开。","换开、重开、重新开票、重新开一张、作废重开；换开、重开、重新开、换专票、换成专票"],["F06","发票与税务","更正与交付","收票与文件下载","核对票据已开后的送达或文件下载；如果发票仍在开具，按诉求焦点分流。","发票、收票、开票、票据、PDF、OFD、XML；收不到、未收到、邮箱、短信、重发、推送、下载、PDF、OFD、XML"],["F07","发票与税务","查询与核对","开票记录及状态核查","查找开票记录、下载台账，或核对 SaaS 与税局开票状态。","开票记录、发票记录、开票后台、发票、税局；记录、查票、已开、是否开票、查不到、状态、票号、导出、对不上"],["F08","发票与税务","额度与渠道","开票额度与税控处理","核心诉求是发票额度、税局或税控条件；会员储值余额归会员资产。","开票额度、支付宝额度、税局、税控、授信额度、发票额度、可用额度；额度不足、更新额度、剩余额度、补额度、申报、税控、乐企、额度、发票库存"],["F09","发票与税务","额度与渠道","交易即开票及渠道配置","影响以后交易的开票规则、主体或通道配置；现有订单失败归对应开票环节。","即开票、支付即开票、交易开票、自动开票、开票设置、开票配置、开票通道、乐企、慧穗、诺诺、发票平台；打开、关闭、切换、授权、配置、开通、绑定、交易开票、自动开票、开票设置、支付时、扫码领票"],["T01","交易与收款","订单流转","订单查询与匹配","查询、补录或核对订单，含订单缺失、错枪及交易匹配。","订单、流水、交易、油单、油机单、选错枪；查、找不到、未显示、不显示、没订单、订单号、流水号、补录、补登、匹配、错枪、选了"],["T02","交易与收款","订单流转","消单与挂单处理","订单消除、挂单或归集到收银单；仅支付回执问题归支付。","消单、销单、挂单、卡单、收银单；消单、销单、挂单、卡单、没消枪、清枪、自动消单、手动消单、回灌"],["T03","交易与收款","收款与退款","支付办理与状态核对","顾客付款、收银扣款或支付状态；付款后钱款打到哪归结算资金。","支付、付款、收款、收单、扣款、付款码、收款码；支付失败、付不了、扫码、付成功、没收单、收单、收到没有、待支付、已支付、无法支付、扣款、二维码、付款金额、支付中"],["T04","交易与收款","收款与退款","退款与交易取消","原交易取消、货款退还及退款结果。","退款、退单、退费、撤单、撤销订单；退款、退回、原路退、怎么退、取消订单、退不了、已退未返回"],["T05","交易与收款","通道配置","支付方式及收款码配置","支付方式、收付款码及交易通道的开通或配置。","支付方式、付款方式、收款码、滴滴支付、团油支付、银行卡；开通、关闭、隐藏、删除、新增、增加、绑定、配置、设置、切换"],["M01","会员与营销","会员与卡","建档、开卡及卡类型","会员建档、卡片开通、转绑和卡类型操作。","会员、储值卡、油卡、车队卡、柴油卡、汽油卡、实体卡、电子卡、综合卡；注册、开卡、办卡、新增会员、会员迁移、柴油卡、汽油卡、转卡、绑卡、销卡、注销、解绑、卡类型"],["M02","会员与营销","会员与卡","身份、标签与会员查询","查询或修改会员身份、标签及基本资料。","会员、标签用户、特殊标签、客户标签、手机号、车牌、会员名单；查会员、手机号、标签、设定成、会员信息、修改资料、会员名单、等级、车牌"],["M03","会员与营销","会员资产","充值、余额与储值对账","卡内资金增减和余额核对；优惠没生效优先归营销。","储值、余额、会员卡、充值、卡金、本金、赠送金额；充值、余额、扣余额、转余额、清零、赠送金额、资金转移、查余额"],["M04","会员与营销","会员资产","会员积分查询与兑换","积分获取、兑换、补记、抵扣和有效期。","积分、会员积分、积分商城；积分、兑换、过期、积分抵扣、补积分、清积分"],["M05","会员与营销","活动与权益","直降、折扣与活动配置","新建、变更或关闭活动及优惠规则；明确发生的优惠异常归权益结果。","优惠、折扣、直降、折上折、营销、活动、会员日、每升、柴油优惠、汽油优惠；配置、调成、调整、发起、取消、开活动、关活动、关闭、设置、改成、改为、每升、会员日、优惠2毛、优惠5毛、生效"],["M06","会员与营销","活动与权益","优惠核算与适用范围","核对活动是否适用、折扣是否正确及叠加规则。","优惠、折扣、直降、让利、活动；没优惠、没有优惠、未优惠、不享受优惠、扣错、优惠不对、折上折、少优惠、适用、享受、叠加"],["M07","会员与营销","活动与权益","优惠券发放、核销与续期","券的到账、使用、补发和有效期问题。","优惠券、优惠卷、油券、券包、券码、代金券；发券、发放、领取、核销、续期、补发、没收到、延期、到期、退券"],["C01","门店经营与配置","油品油价","挂牌价与计划调价","油站油价公示或计划调价；每升优惠规则归会员营销。","挂牌价、油价、枪价、汽油价格、柴油价格、92#、95#、0号柴油；调整、调价、执行、生效、挂牌、改价、更新、设价"],["C02","门店经营与配置","油品油价","油品、油枪与站点参数","油品、油枪和站点基础参数设置；传输异常优先归设备。","油品、油号、油枪、站点、油罐、油品销售；设置、绑定、添加、取消、上架、下架、隐藏、关联、枪号、变更"],["C03","门店经营与配置","库存进销存","入库、卸油与盘点","经营库存、入库或交接、盘点差异；开票额度归发票。","库存、入库、进销存、卸油、盘点、罐存；入库、卸油、盘点、库存、交接量、库存不一致、审核"],["C04","门店经营与配置","站点资料","商户和站点基础资料","站点建档、商户或油站资料更改；公众号认证归账号平台。","站点、油站、商户、营业执照、门店、项目名称；改名、变更、营业执照、证件、主体、名称、地址、开站、建站"],["D01","终端设备与小票","设备连接","POS与双屏设置及接入","终端装机接入和工作设置；明确卡顿或黑屏时归故障。","POS、双屏机、手持机、收银机、站长机、主终端；连接、安装、升级、添加、配置、初始化、设置、切换、遥控、绑定、更换"],["D02","终端设备与小票","设备连接","终端卡顿、断网与启动故障","终端运行、网络或启动症状；不以症状直接断定硬件归因。","POS、双屏机、手持机、收银机、终端、设备、电脑；卡住、卡顿、卡死、黑屏、死机、断网、连不上、没反应、无信号、掉线、无法开机"],["D03","终端设备与小票","油机采集","油枪与集线器接入、数据上传","前场油机、油枪或采集器的连接和数据采集；已入账后的查询归订单。","油枪、加油机、油机、集线器、采集器、起止码；集线器、泵码、上传、没有数据、没有反应、接入、传输、同步、丢数据、用不了、加完油、没信号"],["D04","终端设备与小票","小票与外设","小票打印、模板与补打","纸质小票和打印机的出纸、模板和补打；电子发票归发票。","小票、票据打印、打印机、票打、飞鹅、热敏、小票机；打印、补打、模板、不出纸、不出票、卡纸、吐纸、去掉、显示、内容、二维码不显、不出小票"],["D05","终端设备与小票","小票与外设","语音播报与外设配对","非打印外设的连接、声音及扫码硬件操作。","音箱、语音播报、播报器、扫码枪、蓝牙、喇叭；播报、没声音、无声音、声音、配对、蓝牙、无反应、扫码枪、音量"],["A01","账号、权限与平台","账号管理","登录、密码与验证码","登录或认证、找回凭据和验证码异常；仅涉及功能可见性归权限。","登录、登不上、登入、账号、账户、密码、验证码；登入、登录、登不上、进不去、密码、验证码、找回、重置、帐号、认证失败"],["A02","账号、权限与平台","账号管理","角色、员工与业务权限","员工角色或业务功能授权；「开票记录权限」按权限归。","权限、员工账号、账号权限、角色、加油员；权限、授权、可见、看不到、开通、添加员工、绑定员工、新增员工、管理账号"],["A03","账号、权限与平台","平台接入","公众号、小程序与页面配置","外部入口、公众号和小程序的经营配置或页面访问；开票、交易主诉求归对应模块。","公众号、小程序、一键加油、后台页面、网站；公众号、小程序、一键加油、页面、入口、菜单、绑定、认证、预约、发布、关注"],["A04","账号、权限与平台","平台接入","品牌展示与运营素材","平台运营内容、广告和素材的制作、上线或更新。","推文、海报、公众号文章、广告、宣传、素材、品牌展示；发推文、文章、上传、生成、素材、海报、推送、文案、修改内容"],["R01","财务结算与报表","结算资金","到账、提现与结算周期","核查结算款到账或提现时间与规则；支付成功状态归交易。","到账、到帐、提现、到账记录、结算周期；未到账、不到账、没到账、延迟、查到账、提现、D1、T1、结算周期"],["R02","财务结算与报表","结算资金","分账、公私户与费率","分账比例、收款账户、手续费和平台费用规则。","分账、公户、私户、服务费、费率、通道费、对公；分账、比例、私户、公户、手续费、费率、服务费、对公、返佣、收款账户"],["R03","财务结算与报表","班结与对账","交班、班次与班结小票","班次建立、重置、交接及班结凭证；核心是金额差异时归对账。","交班、班结、班次、日结、交接班、下班；重置、交接、交班、班结、日结、班次、交班表、班结小票"],["R04","财务结算与报表","班结与对账","班结、账单与实收差异","核对金额、班结归属、日报和财务账单的差异。","交班、班结、对账、账单、实收、应收、报表；差异、差额、少钱、多算、对不上、漏计、不一致、不对、统计、退款漏计"],["R05","财务结算与报表","记录与导出","数据报表查询与清单导出","一般数据、清单及报表导出；明确是开票记录、订单等时优先归对应模块。","报表、数据、清单、导出、明细、指标、销售日报；查询、导出、下载、筛选、统计、拉表、发一下、明细、打印"],["S01","服务支持与协作","响应与处理","客服响应与催办","客服响应、催办或联系人查询；有明确业务对象的催办仍优先按该业务分类。","客服、值班、回复、回应、没人理、没人回、联系人、催办；没回复、没人回、没人回应、联系不上、谁来处理、催一下、没人搭理、处理好了吗"],["S02","服务支持与协作","交付与交接","交付、培训与人员接续","实施或培训安排、人员更换和服务交接。","培训、交付、交接、负责人、实施、对接、上门；上门、什么时候、联系、交接、接手、培训、对接、交付、上线"],["S03","服务支持与协作","响应与处理","投诉、工单与回访","发起工单、投诉升级或询问回访；投诉带有可辨识业务对象时优先归业务分类。","投诉、客诉、工单、回访、客服、升级处理；投诉、客诉、工单、登记、升级、回访、反馈渠道"],["F90","发票与税务","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["T90","交易与收款","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["M90","会员与营销","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["C90","门店经营与配置","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["D90","终端设备与小票","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["A90","账号、权限与平台","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["R90","财务结算与报表","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["S90","服务支持与协作","环节待核","业务已识别，具体环节待核","能确认业务域，文本不足以区分同域流程。","已明确业务对象；补看同事项上下文"],["U01","待核对话","主题待核","对象不明或短句缺上下文","同事项外部文字不足以定位业务对象。","泛指、短句；这个、帮看看、还是不行、怎么操作"],["U02","待核对话","主题待核","多个业务主题待拆分","两项主诉求均明确、跨域且难以确定主事项，留待合并拆分校对。","多业务事项；同一事件内含不同业务的独立诉求"]];
@@ -1190,9 +1283,30 @@ function classifyImportedBatch(data){
  });
  return changed?{...data,rows,headers:[...new Set([...data.headers,...businessClassificationFields])]}:data;
 }
+function correctContextFeedback(data){
+ let changed=false;
+ const rows=data.rows.map(row=>{
+  if(!["是","负反馈","TRUE","1","待核"].includes(row["负反馈初判"]))return row;
+  const messages=readEventContext(row);
+  if(!messages.length)return row;
+  const merchant=messages.filter(msg=>msg.role==="外部用户");
+  const platform=messages.filter(msg=>msg.role==="平台客服");
+  const evidence=lines(row["负反馈证据行号"]);
+  const onlyStaffEvidence=evidence.length>0&&evidence.every(number=>platform.some(msg=>Number(msg.row)===number));
+  const staffOnly=platform.length>0&&(!merchant.length||onlyStaffEvidence&&!merchant.some(msg=>classifyMessage(rawText(msg.message)).negative));
+  const consultation=invoiceRuleExplained(messages);
+  if(!consultation&&!staffOnly)return row;
+  changed=true;
+  return {...row,"负反馈初判":"否","判断依据":consultation?invoiceConfigReason:staffOnlyReason,
+   "主意图":consultation?"操作或规则咨询":"意图待核","负反馈证据行号":"","关键词或证据":"","初筛等级":"",
+   "一级分类":"","二级分类":"","三级分类":"","学习建议":"","学习规则":""};
+ });
+ return changed?{...data,rows,headers:[...new Set([...data.headers,"判断依据","主意图","负反馈证据行号"])]}:data;
+}
 async function prepareAnalyzedBatch(data,importing=false){
  const restored=await restoreNovemberLabels(data);
- return classifyImportedBatch(importing?addNovemberContext(restored):restored);
+ const withSpeakers=importing?addNovemberContext(restored):await restoreArchivedSpeakers(restored);
+ return classifyImportedBatch(correctContextFeedback(withSpeakers));
 }
 const scopeBusinessRows=()=>workspaceData().rows;
 const catalogDecisionOptions=[["","全部对话"],["负反馈","负反馈"],["other","其余对话"]];
@@ -1456,7 +1570,7 @@ function applyFeedbackLearning(data){
  if(!index.size)return data;
  let total=0,pending=0;
  const rows=data.rows.map(row=>{
-  if(row["最终判定"]||row["负反馈初判"]==="是")return row;
+  if(row["最终判定"]||["是","负反馈","TRUE","1","否","非负反馈"].includes(row["负反馈初判"]))return row;
   const rule=learnedFeedbackSuggestion(row,index);
   if(!rule)return row;
   total++;
@@ -1733,9 +1847,19 @@ $("import-form").addEventListener("submit",async e=>{
     const key=digest?window+":"+digest.join(","):"";
     const id=digest?Array.from(digest,byte=>byte.toString(16).padStart(2,"0")).join(""):Date.now()+"-"+Math.random().toString(36).slice(2);
     const original={id,name:file.name,type:file.type,bytes};
-    const prior=key&&[...localBatches.values()].find(batch=>batch.importKey===key);
-    if(prior?.originalFiles?.includes(id)){last=prior;duplicates++;continue}
-    const analyzed=prior||await prepareAnalyzedBatch(applyFeedbackLearning(await readImportFile(file,bytes)),true);
+    let prior=key&&[...localBatches.values()].find(batch=>batch.importKey===key);
+    if(prior?.originalFiles?.includes(id)&&!needsSpeakerBackfill(prior)){last=prior;duplicates++;continue}
+    const source=await decodeImportFile(file,bytes);
+    let existing=prior&&(!source.raw||!needsSpeakerBackfill(prior)?prior:backfillSpeakers(prior,source,true)||prior);
+    if(source.raw&&!prior){
+     for(const saved of localBatches.values()){
+      if(saved.importKey||saved.origin!=="raw"||saved.name!==file.name||saved.analysis?.raw!==source.raw.length||String(saved.analysis.windowMinutes)!==window)continue;
+      const matched=backfillSpeakers(saved,source,true);
+      if(matched){prior=saved;existing=matched;break}
+     }
+    }
+    const parsed=existing||source.events||analyzeChat(source.raw,file.name,{windowMinutes:Number(window),date1904:source.date1904});
+    const analyzed=await prepareAnalyzedBatch(existing?parsed:applyFeedbackLearning(parsed),!existing);
     if(!analyzed.rows.length)throw Error("未识别到可归并的外部业务事件。请检查发送人、日期和消息内容。");
     const batch=makeBatch({...analyzed,importKey:key});
     let next=batch;
