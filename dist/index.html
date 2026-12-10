@@ -58,13 +58,10 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 .feedback-compare-grid h2{font-size:16px}.feedback-compare-grid p{margin:4px 0 0}.feedback-comparison-number{font-size:23px}
 .feedback-comparison-missing{color:var(--muted);font-size:14px;margin-top:7px}
 .feedback-table{min-width:550px}.feedback-records{min-width:620px}
-.feedback-list-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,320px);gap:14px;align-items:start}
-.feedback-list-layout:has(.feedback-annotation[hidden]){grid-template-columns:minmax(0,1fr)}
-.feedback-annotation{position:sticky;top:15px}.feedback-annotation .panel-head{margin:10px 0 4px}
-.feedback-annotation p{margin:0}.feedback-label-actions{display:flex;gap:6px;flex-wrap:wrap}.feedback-label-actions .btn{padding-inline:9px}
-.feedback-selected{background:#edf3ff}.feedback-check{align-self:center;white-space:nowrap;font-size:14px;color:var(--muted)}
-.feedback-learning{margin-top:15px}.feedback-learning ul{margin:6px 0 0;padding-left:23px}.feedback-learning li{margin:6px 0}.feedback-learning li span{margin-left:8px}
-@media(max-width:1020px){.feedback-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-list-layout{grid-template-columns:minmax(0,1fr)}.feedback-annotation{position:static;grid-row:1}}
+.feedback-toggle{white-space:nowrap}.feedback-toggle[aria-pressed="true"]{color:#9e2535;background:#fff1f2;border-color:#f5c5cb}
+.feedback-toggle[aria-pressed="true"]:hover{background:#ffe5e9;border-color:#e8a5af}
+.event-feedback{margin-top:5px}
+@media(max-width:1020px){.feedback-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){.feedback-compare-grid{grid-template-columns:1fr}.feedback-section-head{flex-wrap:wrap}.feedback-toolbar .actions{margin-left:auto}}
 
 .catalog-status-line{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:-3px 0 14px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}.catalog-status-line p{margin:0;color:var(--muted);font-size:14px}
@@ -73,7 +70,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <body>
 <div class="layout">
 <aside class="sidebar"><div class="brand"><div class="mark" aria-hidden="true">桔</div><div><b>小桔 SaaS</b><small>运营工作台</small></div></div>
-<nav class="nav" aria-label="工作台导航"><button data-view="business" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>全量对话分类</button><button data-view="feedback"><span class="nav-symbol" aria-hidden="true">!</span>负反馈</button><button data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span>群聚合</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件校对</button><button data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span>导入与分析</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
+<nav class="nav" aria-label="工作台导航"><button data-view="business" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>全量对话分类</button><button data-view="feedback"><span class="nav-symbol" aria-hidden="true">!</span>负反馈</button><button data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span>群聚合</button><button data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件明细</button><button data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span>导入与分析</button><button data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button></nav>
 <div class="side-foot">数据存储在本机浏览器<small>负反馈判断规范 V2.0</small></div></aside>
 <main>
 <header class="mast"><div class="breadcrumb">负反馈工作台 <b id="crumb">/ 概览</b></div><div class="actions"><button class="btn" id="open-export" type="button">导出结果</button><button class="btn primary" id="open-import" type="button">导入数据</button></div></header>
@@ -118,25 +115,24 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 
  <div class="group-banner" id="catalog-intent-pill" hidden><span id="catalog-intent-label"></span><button class="btn business-small" id="catalog-clear-intent" type="button">清除意图筛选</button></div>
 </div>
-<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col" id="catalog-path-heading">业务分类路径</th><th scope="col">主意图</th><th scope="col">负反馈标注</th><th scope="col">证据或分类状态</th></tr></thead><tbody id="catalog-events-body"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col" id="catalog-path-heading">业务分类路径</th><th scope="col">主意图</th><th scope="col">证据或分类状态</th></tr></thead><tbody id="catalog-events-body"></tbody></table></div>
 <div class="pager"><span id="catalog-results"></span><div class="actions"><button class="btn" id="catalog-prev" type="button">上一页</button><span id="catalog-page"></span><button class="btn" id="catalog-next" type="button">下一页</button></div></div>
 </section>
 </section>
 <section class="view-space" id="groups" hidden><section class="panel queue"><div class="panel-head"><div><h2>群聊负反馈排行</h2><span class="muted">选择群聊，查看该群的事件明细</span></div></div>
 <div class="filters"><input class="field search" id="group-query" type="search" placeholder="搜索群名称或会话代号" aria-label="搜索群聊"></div>
-<div class="table-scroll"><table><thead><tr><th>群聊</th><th>对话事件</th><th>负反馈</th><th>负反馈占比</th><th>高频反馈</th><th>待校对</th></tr></thead><tbody id="groups-body"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>群聊</th><th>对话事件</th><th>负反馈</th><th>负反馈占比</th><th>高频反馈</th></tr></thead><tbody id="groups-body"></tbody></table></div>
 <div class="pager"><span id="group-count"></span><div class="actions"><button id="group-prev" class="btn" type="button">上一页</button><span id="group-page"></span><button id="group-next" class="btn" type="button">下一页</button></div></div>
 </section></section>
 <section class="view-space" id="imports" hidden><section class="panel"><div class="panel-head"><div><h2>导入原始聊天或事件明细</h2><p class="muted">原始聊天将先去重、归并事件，再按负反馈规则初筛。事件明细可直接进入校对。</p></div><button type="button" class="btn primary" id="imports-upload">选择文件</button></div></section><section class="panel" id="batch-summary"></section>
 <section class="panel queue"><div class="panel-head"><div><h2>本地导入批次</h2><p class="muted">切换批次可继续之前的校对</p></div></div><div class="table-scroll"><table><thead><tr><th>文件</th><th>来源</th><th>事件</th><th>负反馈</th><th>已校对</th><th>操作</th></tr></thead><tbody id="batches-body"></tbody></table></div></section></section>
-<section class="panel queue" id="queue" hidden><div class="panel-head"><div><h2>事件校对</h2><span class="muted">打开事件可核对证据并修订分类</span></div><button class="btn subtle" id="to-reviews" type="button">查看全部</button></div>
+<section class="panel queue" id="queue" hidden><div class="panel-head"><div><h2>事件明细</h2><span class="muted">打开事件可查看证据或修改分类</span></div><button class="btn subtle" id="to-reviews" type="button">查看全部</button></div>
 <div class="filters" id="filters"><div class="group-banner" id="business-banner" hidden><span id="business-filter-label"></span><button type="button" class="btn" id="business-clear">清除业务筛选</button></div><div class="group-banner" id="group-banner" hidden><span id="group-label"></span><button type="button" class="btn" id="clear-group">清除群筛选</button></div>
 <input class="field search" id="query" type="search" placeholder="搜索事件 ID、摘要、关键词或原表行号" aria-label="搜索事件">
-<select class="field" id="decision-filter" aria-label="筛选判定"><option value="">全部判定</option><option>负反馈</option><option value="unflagged">非负反馈（含未识别）</option><option value="非负反馈">仅已判非负反馈</option><option>待核</option><option>未识别</option></select>
+<select class="field" id="decision-filter" aria-label="筛选负反馈"><option value="">全部对话</option><option>负反馈</option><option value="other">其余对话</option></select>
 <select class="field" id="class-filter" aria-label="筛选业务一级"><option value="">全部业务一级</option></select>
-<select class="field" id="review-filter" aria-label="筛选校对状态"><option value="">全部校对状态</option><option>待校对</option><option>已校对</option></select>
 </div>
-<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">反馈摘要</th><th scope="col">当前判定</th><th scope="col">业务一级</th><th scope="col">校对</th></tr></thead><tbody id="events"></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">事件</th><th scope="col">反馈摘要</th><th scope="col">业务一级</th></tr></thead><tbody id="events"></tbody></table></div>
 <div class="pager"><span id="result-count"></span><div class="actions"><button id="prev" class="btn" type="button">上一页</button><span id="page-count"></span><button id="next" class="btn" type="button">下一页</button></div></div>
 </section>
 <section id="feedback" class="feedback-workspace" aria-label="负反馈工作区" hidden>
@@ -144,7 +140,6 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
  <nav class="feedback-tabs" aria-label="负反馈板块">
   <button class="btn" type="button" data-feedback-tab="overview" aria-pressed="true">总体概览</button>
   <button class="btn" type="button" data-feedback-tab="details" aria-pressed="false">负反馈明细</button>
-  <button class="btn" type="button" data-feedback-tab="annotate" aria-pressed="false">负反馈标注台</button>
  </nav>
  <div class="actions"><button class="btn" type="button" id="feedback-export">导出标注与明细</button></div>
 </header>
@@ -168,24 +163,13 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
  </section>
 </section>
 <div id="feedback-list" hidden>
- <div class="feedback-list-layout">
-  <section class="panel queue">
-   <div class="panel-head"><div><h2 id="feedback-list-title">负反馈明细</h2><p class="muted" id="feedback-list-note"></p></div></div>
-   <div class="filters">
-    <input class="field search" id="feedback-search" type="search" placeholder="搜索事件、业务分类或证据" aria-label="搜索负反馈明细">
-    <label id="feedback-pending-wrap" class="feedback-check">标注范围
-     <select id="feedback-pending" class="field" aria-label="标注范围"><option value="priority">优先复核（最多 20 条）</option><option value="suggested">所有建议复核</option><option value="all">全部对话</option><option value="reviewed">已人工标注</option></select>
-    </label>
-   </div>
-   <div class="table-scroll"><table class="feedback-records"><thead><tr><th scope="col">事件</th><th scope="col">业务分类</th><th scope="col">标注</th><th scope="col">证据摘要</th></tr></thead><tbody id="feedback-list-body"></tbody></table></div>
-   <div class="pager"><span id="feedback-list-count"></span><div class="actions"><button class="btn" id="feedback-list-prev" type="button">上一页</button><span id="feedback-list-page"></span><button class="btn" id="feedback-list-next" type="button">下一页</button></div></div>
-  </section>
-  <section class="panel feedback-annotation" id="feedback-label-side" hidden><h2>事件标注</h2><div id="feedback-label-content"></div></section>
- </div>
- <section class="panel feedback-learning" id="feedbackLearning" hidden>
-  <div class="panel-head"><h2>标注学习规则</h2><span class="pill demo" id="feedback-learning-metrics"></span></div>
-  <p class="muted">按每个事件最新的人工标注自动重算。相同业务与表达线索至少有 3 条同向标注、且一致率达到 80% 时启用。新导入的原始聊天会显示命中建议。原先未识别且建议为负反馈的事件进入待核，已有人工标注继续沿用。</p>
-  <ul id="feedback-learned-rules"></ul>
+ <section class="panel queue">
+  <div class="panel-head"><h2>负反馈明细</h2></div>
+  <div class="filters">
+   <input class="field search" id="feedback-search" type="search" placeholder="搜索事件、业务分类或证据" aria-label="搜索负反馈明细">
+  </div>
+  <div class="table-scroll"><table class="feedback-records"><thead><tr><th scope="col">事件</th><th scope="col">业务分类</th><th scope="col">证据摘要</th></tr></thead><tbody id="feedback-list-body"></tbody></table></div>
+  <div class="pager"><span id="feedback-list-count"></span><div class="actions"><button class="btn" id="feedback-list-prev" type="button">上一页</button><span id="feedback-list-page"></span><button class="btn" id="feedback-list-next" type="button">下一页</button></div></div>
  </section>
 </div>
 </section>
@@ -195,16 +179,15 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 
 <dialog class="modal" id="import-dialog"><form id="import-form"><div class="panel-head"><h2>导入与分析</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p>支持 Excel（.xlsx）和 CSV。原始聊天需有发送人、接收者、聊天类型、消息内容和消息时间。支持直接导入已有事件明细。</p><input id="import-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="选择聊天或事件文件" required><label class="batch-label" for="analysis-window">原始聊天归并窗口</label><select class="field" id="analysis-window"><option value="60">60 分钟</option><option value="90" selected>90 分钟</option><option value="120">120 分钟</option></select><p id="import-note"></p><div id="import-error" class="notice" role="alert"></div><div class="actions"><button class="btn primary" type="submit">导入并处理</button><button class="btn" type="button" id="show-demo">浏览演示</button></div></form></dialog>
 <dialog class="modal" id="export-dialog"><div class="panel-head"><h2>导出结果</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p id="export-note"></p><div class="actions"><button class="btn primary" id="export-all" type="button">全部事件 CSV</button><button class="btn" id="export-filtered" type="button">当前筛选 CSV</button><button class="btn" id="export-json" type="button">Agent JSON</button></div></dialog>
-<dialog id="detail" aria-labelledby="detail-title"><form id="review-form"><header class="drawer-head"><div><div class="muted" id="detail-meta"></div><h2 id="detail-title">事件校对</h2></div><button type="button" class="btn close" data-close aria-label="关闭">×</button></header>
-<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><ul class="context-list" id="context-list" hidden aria-label="关联聊天时间线"></ul><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">业务分类与负反馈标注</h3>
+<dialog id="detail" aria-labelledby="detail-title"><form id="review-form"><header class="drawer-head"><div><div class="muted" id="detail-meta"></div><h2 id="detail-title">事件明细</h2></div><button type="button" class="btn close" data-close aria-label="关闭">×</button></header>
+<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><ul class="context-list" id="context-list" hidden aria-label="关联聊天时间线"></ul><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">修改业务分类</h3>
 <div class="edit-grid">
-<label id="review-decision-wrap">负反馈标注<select class="field" id="review-decision"><option value="">请选择</option><option>负反馈</option><option>非负反馈</option><option>待核</option></select></label>
 <label><span id="review-label-1">一级业务域</span><select class="field" id="review-l1"></select></label>
 <label><span id="review-label-2">二级流程</span><select class="field" id="review-l2"></select></label>
 <label><span id="review-label-3">三级事项</span><select class="field" id="review-l3"></select></label>
 <p class="muted wide" id="review-standard" aria-live="polite"></p>
 <label class="wide">修订说明<textarea class="field" id="review-note" rows="3" maxlength="1500" placeholder="记录证据、改类原因或需合并拆分的事项"></textarea></label></div><div class="notice" id="review-error" role="alert"></div></div>
-<footer class="drawer-footer"><button class="btn" type="button" data-close>关闭</button><button class="btn primary" type="submit" id="review-submit">保存校对</button></footer></form></dialog>
+<footer class="drawer-footer"><button class="btn" type="button" data-close>关闭</button><button class="btn primary" type="submit" id="review-submit">保存分类</button></footer></form></dialog>
 <dialog class="modal" id="catalog-event-dialog" aria-labelledby="catalog-event-title">
 <div class="panel-head"><h2 id="catalog-event-title"></h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div>
 <div id="catalog-event-data"></div><p>导入对应的本地分类明细，可核对原话摘要和证据行号。</p>
@@ -237,7 +220,7 @@ const demo={name:"内置示例",demo:true,headers:columns,rows:demoRows.map((a,i
 }))};
 const $=id=>document.getElementById(id);
 const num=n=>n.toLocaleString("zh-CN");
-const names={feedback:["负反馈","负反馈工作台"],overview:["概览","负反馈概览"],reviews:["事件校对","事件校对"],rules:["判断规则","统一分类规则"]};
+const names={feedback:["负反馈","负反馈工作台"],overview:["概览","负反馈概览"],reviews:["事件明细","事件明细"],rules:["判断规则","统一分类规则"]};
 let database=null, savedReal=null, source=demo, view="business", page=1, active=null, filtered=[], toastTimer;
 const el=(tag,t="",cls="")=>{const n=document.createElement(tag);if(t!==""&&t!=null)n.textContent=t;if(cls)n.className=cls;return n};
 function text(id,value){$(id).textContent=value}
@@ -254,7 +237,7 @@ function matchesDecisionFilter(row,filter){
  if(filter==="suspected")return (status==="未识别"||status==="待核")&&(row["主意图"]==="疑似异常待复核"||row["学习建议"]==="负反馈");
  return status===filter;
 }
-function reviewed(row){return Boolean(feedbackMark(row)||row["工作台校对状态"]==="已校对")}
+function reviewed(row){return Boolean(row["业务校对时间"]||row["工作台校对状态"]==="已校对")}
 function openStore(){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(Error("当前浏览器不支持本地存储"));return}
@@ -341,7 +324,7 @@ function renderStats(){
   ["对话事件",num(total),"一个问题或事件计一次","▤"],
   ["负反馈事件",num(neg),"按当前判定汇总","!"],
   ["负反馈占比",total?(neg/total*100).toFixed(2)+"%":"—","负反馈事件 ÷ 对话事件","%"],
-  ["已校对",num(count),"待校对 "+num(total-count)+" 条","✓"]
+  ["已修订",num(count),"有人工修订记录","✓"]
  ].map(([label,value,help,symbol],i)=>{
   const box=el("section","","metric"+(i===2?" rate":""));const head=el("div","","metric-head");
   const icon=el("span",symbol);icon.setAttribute("aria-hidden","true");head.append(el("span",label),icon);
@@ -390,10 +373,10 @@ function renderTrend(){
  body.append(bars,labels);plot.append(axis,body);root.replaceChildren(plot);
 }
 function filterRows(){
- const query=$("query").value.trim().toLocaleLowerCase(),d=$("decision-filter").value,c=$("class-filter").value,review=$("review-filter").value;
+ const query=$("query").value.trim().toLocaleLowerCase(),d=$("decision-filter").value,c=$("class-filter").value;
  return source.rows.filter(r=>{
   if(!inScope(r)||scope.group&&r["会话代号"]!==scope.group||view==="reviews"&&!matchesBusiness(r))return false;
-  if(!matchesDecisionFilter(r,d)||c&&getBusiness(r,0)!==c||review&&(reviewed(r)?"已校对":"待校对")!==review)return false;
+  if(!matchesDecisionFilter(r,d)||c&&getBusiness(r,0)!==c)return false;
   if(!query)return true;
   const qFields=["事件ID","会话代号","业务主题","外部证据摘要","关键词或证据","外部消息原表行号","负反馈证据行号","相关回复候选行号","判断依据","校对说明","人工修订"];
   return [...[...qFields,...BUSINESS_FIELDS,"主意图","业务分类代码"].map(k=>r[k]),...catalogPath(r)].join(" ").toLocaleLowerCase().includes(query);
@@ -410,15 +393,17 @@ function renderQueue(){
  page=Math.max(1,Math.min(page,pages));
  const rows=filtered.slice((page-1)*size,page*size);
  const result=rows.map(r=>{
-  const tr=el("tr"),id=el("td"),summary=el("td"),state=el("td"),cls=el("td",getBusiness(r,0)),review=el("td");
+   const tr=el("tr"),id=el("td"),summary=el("td"),cls=el("td");
   const b=el("button",r["事件ID"],"event-button");b.type="button";b.addEventListener("click",()=>openDetail(r));id.append(b,el("span",dateOf(r)||"日期未知","subtext"));
   const phrase=r["外部证据摘要"]||r["判断依据"]||r["业务主题"]||"无摘要";
   const excerpt=el("span",phrase,"summary-text");excerpt.title=phrase;
   summary.append(excerpt,el("span",[...nativeBusinessPath(r),r["主意图"]].filter(Boolean).join(" · ")||r["业务主题"]||"未分类","subtext"));
-  const d=decision(r);state.append(pill(d,stateStyle(d)));review.append(pill(reviewed(r)?"已校对":"待校对",reviewed(r)?"done":"none"));
-  tr.append(id,summary,state,cls,review);return tr;
+   cls.append(el("div",getBusiness(r,0)));
+   if(feedbackKey(r))appendFeedbackToggle(cls,r,"event-feedback");
+   else if(decision(r)==="负反馈")cls.append(pill("负反馈",stateStyle("负反馈")));
+   tr.append(id,summary,cls);return tr;
  });
- if(!rows.length){const tr=el("tr"),td=el("td","没有匹配的事件。请选择其他筛选条件。","empty");td.colSpan=5;tr.append(td);result.push(tr)}
+ if(!rows.length){const tr=el("tr"),td=el("td","没有匹配的事件。请选择其他筛选条件。","empty");td.colSpan=3;tr.append(td);result.push(tr)}
  $("events").replaceChildren(...result);text("result-count",num(filtered.length)+" 条事件");
  text("page-count",page+" / "+pages);$("prev").disabled=page===1;$("next").disabled=page===pages;
 }
@@ -443,7 +428,7 @@ function renderRules(){
  for(const t of ["阻塞：开不了、卡住、黑屏、未消单、无法交班。","延迟：一直开票中、到现在还没、催了几次。","差异：对不上、未到账、没优惠、不一致、没出二维码。","弱信号：有人吗、怎么回事、帮忙看下。回看关联证据再判定。","「关闭自动打印」是设置请求。「昨天不出票，今天好了」含实际历史异常。"])keywords.append(el("p",t));
  const classes=el("article","","panel");classes.append(el("h2","统一分类口径"));
  classes.append(el("p","同一套业务分类适用于所有对话。例如，询问如何下载发票与报告发票下载失败，都归「收票与文件下载」。后者根据实际受阻证据标为负反馈。"));
- classes.append(el("p","分类与标注证据不足时，分别使用业务待核类和负反馈待核标注。"));
+  classes.append(el("p","分类证据不足时可归入业务待核类。发现负反馈或需要取消标记时，可在对应事件上直接调整。"));
  for(const domain of [...new Set(catalogRules.map(rule=>rule[1]))]){
   const block=el("details");block.append(el("summary",domain));
   for(const [code,_,l2,l3,rule] of catalogRules.filter(item=>item[1]===domain))block.append(el("p",code+" "+l2+" / "+l3+"。"+rule));
@@ -453,13 +438,15 @@ function renderRules(){
 }
 function openDetail(row){
  active=row;text("detail-title",row["事件ID"]);text("detail-meta",[row["首条时间"],row["聊天类型"],row["会话代号"]].filter(Boolean).join(" · "));
- $("detail-tags").replaceChildren(pill(decision(row),stateStyle(decision(row))),pill(row["业务校对时间"]?"业务已校对":"业务待校对",row["业务校对时间"]?"done":"none"));
+ const tags=$("detail-tags");tags.replaceChildren();
+ if(feedbackKey(row))appendFeedbackToggle(tags,row);
+ else {const d=decision(row);tags.append(pill(d,stateStyle(d)))}
+ if(row["业务校对时间"])tags.append(pill("业务已校对","done"));
  text("detail-text",row["外部证据摘要"]||"该事件没有可读摘要。");
  const refs=Object.entries({"业务分类":nativeBusinessPath(row).filter(Boolean).join(" / "),"主意图":row["主意图"],"业务证据行号":row["业务证据行号"],"外部消息原表行号":row["外部消息原表行号"],"负反馈证据行号":row["负反馈证据行号"],"回复候选行号":row["相关回复候选行号"],"关键词或证据":row["业务关键词"]||row["关键词或证据"],"处理结果":row["处理结果"]});
  $("refs").replaceChildren(...refs.flatMap(([k,v])=>[el("dt",k),el("dd",v||"—")]));
  text("detail-reason",row["判断依据"]||"");contextList(row);text("review-error","");setReviewFields(row);$("detail").showModal();
 }
-$("review-decision").addEventListener("change",renderChoices);
 $("review-l1").addEventListener("change",()=>{$("review-l2").value="";$("review-l3").value="";renderChoices()});
 $("review-l2").addEventListener("change",()=>{$("review-l3").value="";renderChoices()});
 $("review-l3").addEventListener("change",renderChoices);
@@ -469,10 +456,7 @@ $("review-form").addEventListener("submit",async e=>{
  try{patch=getReviewPatch(row)}catch(error){text("review-error",error.message);return}
  const snapshot={...source,rows:source.rows.map(r=>r===row?{...row,...patch}:r)};
  const button=e.submitter;button.disabled=true;let durable=false;
- try{if(!source.demo){
-  await writeBatch(snapshot);savedReal=snapshot;durable=true;
-  if(patch["最终判定"]&&patch["最终判定"]!==decision(row)&&feedbackKey(row))try{await saveFeedbackAnnotation(row,patch["最终判定"])}catch{}
- }}
+ try{if(!source.demo){await writeBatch(snapshot);savedReal=snapshot;durable=true}}
  catch{savedReal=snapshot}
  finally{button.disabled=false}
  source=linkFeedbackBatch(snapshot);$("detail").close();renderAll();toast(durable?"已保存到当前浏览器":source.demo?"已更新演示事件":"已保留在本页，请导出 CSV 保存");
@@ -753,7 +737,7 @@ function inScope(row){
  const date=dateOf(row);
  return (!scope.from||date&&date>=scope.from)&&(!scope.to||date&&date<=scope.to)&&(!scope.type||row["聊天类型"]===scope.type);
 }
-function applyScope(){page=1;groupPage=1;feedbackPage=1;feedbackSelected="";renderAll()}
+function applyScope(){page=1;groupPage=1;feedbackPage=1;renderAll()}
 function wireScope(){
  for(const [id,k] of [["from-filter","from"],["to-filter","to"],["type-filter","type"]]){
   $(id).addEventListener("change",()=>{
@@ -779,8 +763,8 @@ function renderGroups(){
  for(const r of source.rows){
   if(r["聊天类型"]!=="群聊"||!inScope(r))continue;
   const key=r["会话代号"]||"未知群", name=r["会话名称"]||key;
-  if(!map.has(key))map.set(key,{key,name,count:0,neg:0,pending:0,topics:new Map()});
-  const m=map.get(key),d=decision(r);m.count++;m.neg+=d==="负反馈";m.pending+=!reviewed(r);
+  if(!map.has(key))map.set(key,{key,name,count:0,neg:0,topics:new Map()});
+  const m=map.get(key),d=decision(r);m.count++;m.neg+=d==="负反馈";
   if(d==="负反馈"){const t=r["业务主题"]||"其他";m.topics.set(t,(m.topics.get(t)||0)+1)}
  }
  const query=$("group-query").value.trim().toLowerCase();
@@ -790,12 +774,12 @@ function renderGroups(){
  const shown=list.slice((groupPage-1)*size,groupPage*size).map(g=>{
   const tr=el("tr"),title=el("td"),button=el("button",g.name,"event-button");
   button.type="button";button.addEventListener("click",()=>{
-   scope.group=g.key;businessFilter=null;$("query").value="";$("decision-filter").value="";$("class-filter").value="";$("review-filter").value="";setView("reviews");
+   scope.group=g.key;businessFilter=null;$("query").value="";$("decision-filter").value="";$("class-filter").value="";setView("reviews");
   });title.append(button,el("span",g.name===g.key?"群聊":g.key,"subtext"));
   const hot=[...g.topics].sort((a,b)=>b[1]-a[1])[0]?.[0]||"—";
-  tr.append(title,el("td",num(g.count)),el("td",num(g.neg)),el("td",(g.neg/g.count*100).toFixed(2)+"%"),el("td",hot),el("td",num(g.pending)));return tr;
+  tr.append(title,el("td",num(g.count)),el("td",num(g.neg)),el("td",(g.neg/g.count*100).toFixed(2)+"%"),el("td",hot));return tr;
  });
- if(!shown.length){const r=el("tr"),c=el("td","当前范围内没有可聚合的群聊事件。","empty");c.colSpan=6;r.append(c);shown.push(r)}
+ if(!shown.length){const r=el("tr"),c=el("td","当前范围内没有可聚合的群聊事件。","empty");c.colSpan=5;r.append(c);shown.push(r)}
  $("groups-body").replaceChildren(...shown);
  text("group-count",num(list.length)+" 个群");
  text("group-page",groupPage+" / "+pages);
@@ -1069,9 +1053,10 @@ function displayEvent(row,useLocal=businessImported()){
  const d=el("dl","","refs");
  for(const [label,value] of [
   ["日期",row["首条时间"]],["聊天类型",row["聊天类型"]],["业务分类",catalogPath(row).join(" / ")],
-  ["主意图",row["主意图"]],["分类状态",row["业务分类状态"]],["负反馈标注",decision(row)]
+   ["主意图",row["主意图"]],["分类状态",row["业务分类状态"]]
  ])d.append(el("dt",label),el("dd",value||"—"));
  $("catalog-event-data").replaceChildren(d);
+ appendFeedbackToggle($("catalog-event-data"),row);
  $("catalog-event-dialog").showModal();
 }
 function renderBusinessEvents(){
@@ -1089,14 +1074,14 @@ function renderBusinessEvents(){
   idButton.type="button";idButton.addEventListener("click",()=>displayEvent(row));id.append(idButton,el("span",dateOf(row)||"日期未知","subtext"));
   const paths=catalogPath(row);const desc=el("td"), title=el("div",paths[2],"catalog-leaf");
   desc.append(title,el("span",paths.slice(0,2).join(" / "),"subtext"));
+   appendFeedbackToggle(desc,row,"event-feedback");
   
   const evidence=el("td"), excerpt=row["外部证据摘要"]||row["业务分类状态"]||"未标注";
   const line=el("span",excerpt,"summary-text");line.title=excerpt;evidence.append(line);
   if(row["业务证据行号"])evidence.append(el("span","证据行："+row["业务证据行号"],"subtext"));
-  const outcome=el("td","","catalog-feedback-status"),choice=decision(row);outcome.append(pill(choice,stateStyle(choice)));
-  tr.append(id,desc,el("td",row["主意图"]||"意图待核"),outcome,evidence);return tr;
+   tr.append(id,desc,el("td",row["主意图"]||"意图待核"),evidence);return tr;
  });
- if(!results.length){const tr=el("tr"),td=el("td","当前筛选条件下没有对话事件。","empty");td.colSpan=5;tr.append(td);results.push(tr)}
+ if(!results.length){const tr=el("tr"),td=el("td","当前筛选条件下没有对话事件。","empty");td.colSpan=4;tr.append(td);results.push(tr)}
  $("catalog-events-body").replaceChildren(...results);
  text("catalog-results",num(rows.length)+" 条事件");
  text("catalog-page",lookupPage+" / "+pages);
@@ -1149,7 +1134,6 @@ function renderChoices(){
  text("review-standard",rule?rule[0]+" · "+rule[4]:"按用户实际在办的事选择三级业务路径。对象不明时请选择「待核对话」。");
 }
 function setReviewFields(row){
- $("review-decision").value=decision(row)==="未识别"?"":decision(row);
  const original=nativeBusinessPath(row);
  for(let i=0;i<3;i++){
   const field=$("review-l"+(i+1));field.replaceChildren(option("","请选择"));
@@ -1161,17 +1145,15 @@ function setReviewFields(row){
 }
 function getReviewPatch(row){
  const path=currentReviewPath(),note=$("review-note").value.trim(),at=new Date().toISOString();
- const d=$("review-decision").value;
  const old=nativeBusinessPath(row), changed=path.some((name,i)=>name!==old[i]);
  const rule=path.every(Boolean)&&catalogRules.find(r=>underPath(r.slice(1,4),path));
  if(changed&&!rule)throw Error("请选完整的三级业务路径。证据不足时可选择待核类。");
- if(!rule&&!d&&!note)throw Error("请选择业务分类或负反馈标注后再保存。");
+ if(!rule&&!note)throw Error("请选择业务分类或填写修订说明。");
  const patch={};
  if(rule){
   BUSINESS_REVIEW.forEach((key,i)=>{patch[key]=path[i]});
   Object.assign(patch,{"校对业务分类代码":rule[0],"业务校对时间":at,"分类口径版本":TAXONOMY_VERSION});
  }
- if(d)Object.assign(patch,{"最终判定":d,"工作台校对状态":"已校对","校对时间":at});
  if(note!==String(row["业务校对说明"]||row["校对说明"]||row["人工修订"]||""))patch["业务校对说明"]=note;
  return patch;
 }
@@ -1199,11 +1181,11 @@ function feedbackMark(row){
  return null;
 }
 function feedbackHumanReviewed(row){
- return Boolean(feedbackMark(row)||row["最终判定"]&&reviewed(row));
+ return Boolean(feedbackMark(row)||row["最终判定"]&&(row["工作台校对状态"]==="已校对"||row["标注来源"]==="事件负反馈标记"));
 }
 function feedbackExportRow(row){
  const mark=feedbackMark(row);
- return mark?{...row,"最终判定":mark.label,"工作台校对状态":"已校对","校对时间":mark.at,"标注来源":"负反馈标注台"}:row;
+ return mark?{...row,"最终判定":mark.label,"校对时间":mark.at,"标注来源":"事件负反馈标记"}:row;
 }
 function loadFeedbackMarks(){
  return new Promise((resolve,reject)=>{
@@ -1292,8 +1274,37 @@ async function saveFeedbackAnnotation(row,label){
  return storeFeedbackMark(feedbackKey(row),{label,at:new Date().toISOString(),features});
 }
 
-let feedbackTab="overview",feedbackPath=[],feedbackPage=1,feedbackSource="auto",feedbackSelected="";
-let feedbackCompareId="",feedbackCompare=null,feedbackComparing=false,feedbackSaving=false;
+const pendingFeedback=new Set();
+function appendFeedbackToggle(container,row,extraClass=""){
+ const key=feedbackKey(row);
+ if(!key)return;
+ const button=el("button","","btn business-small feedback-toggle "+extraClass);
+ button.type="button";
+ button.setAttribute("aria-label","负反馈，事件 "+row["事件ID"]);
+ function sync(){
+  const marked=decision(row)==="负反馈";
+  button.textContent=marked?"✓ 负反馈":"＋ 负反馈";
+  button.title=marked?"取消负反馈标记":"添加负反馈标记";
+  button.setAttribute("aria-pressed",String(marked));
+  button.disabled=pendingFeedback.has(key);
+ }
+ sync();
+ button.addEventListener("click",async()=>{
+  if(pendingFeedback.has(key))return;
+  const label=decision(row)==="负反馈"?"非负反馈":"负反馈";
+  pendingFeedback.add(key);sync();
+  try{
+   const durable=await saveFeedbackAnnotation(row,label);
+   const message=label==="负反馈"?"已添加负反馈":"已取消负反馈";
+   toast(message+(durable?"":"，当前页面关闭后不会保留"));
+  }catch(error){toast(error.message||"负反馈标记保存失败，请重试")}
+  finally{pendingFeedback.delete(key);sync();renderAll()}
+ });
+ container.append(button);
+}
+
+let feedbackTab="overview",feedbackPath=[],feedbackPage=1,feedbackSource="auto";
+let feedbackCompareId="",feedbackCompare=null,feedbackComparing=false;
 const feedbackStoredSnapshot={name:"11 月已分类明细",rows:catalogRows};
 function feedbackDataset(){
  return scopedLocal()&&(feedbackSource==="local"||feedbackSource==="auto"&&hasCatalogLabels(source))?source:feedbackStoredSnapshot;
@@ -1371,7 +1382,7 @@ function syncFeedbackFilters(data){
  }
 }
 function setFeedbackTab(next){
- feedbackTab=next;feedbackPage=1;feedbackSelected="";
+ feedbackTab=next;feedbackPage=1;
  renderFeedback();
 }
 function renderFeedback(){
@@ -1384,9 +1395,6 @@ function renderFeedback(){
  for(const button of document.querySelectorAll("[data-feedback-tab]"))button.setAttribute("aria-pressed",String(button.dataset.feedbackTab===feedbackTab));
  $("feedback-overview").hidden=feedbackTab!=="overview";
  $("feedback-list").hidden=feedbackTab==="overview";
- $("feedback-label-side").hidden=feedbackTab!=="annotate";
- $("feedbackLearning").hidden=feedbackTab!=="annotate";
- $("feedback-pending-wrap").hidden=feedbackTab!=="annotate";
  if(feedbackTab==="overview")renderFeedbackOverview(data,rows,range);
  else renderFeedbackList(data,rows);
 }
@@ -1429,40 +1437,15 @@ function feedbackText(row){
  const withEvidence=feedbackSnapshotEvidence(row);
  return String(withEvidence["外部证据摘要"]||"");
 }
-const FEEDBACK_REVIEW_LIMIT=20;
-function feedbackSuggested(row){
- return !feedbackHumanReviewed(row)&&(decision(row)==="待核"||matchesDecisionFilter(row,"suspected"));
-}
-function feedbackReviewPriority(row){
- const domain=getBusiness(row,0),intent=row["主意图"],code=row["校对业务分类代码"]||row["业务分类代码"]||"";
- let priority=row["学习建议"]==="负反馈"?4:0;
- if(decision(row)==="待核")priority+=2;
- if(["交易与收款","财务结算与报表"].includes(domain))priority+=3;
- if(["D02","D03","F08"].includes(code))priority+=2;
- if(intent==="疑似异常待复核")priority+=1;
- return priority;
-}
 function renderFeedbackList(data,rows){
- const annotate=feedbackTab==="annotate";
  const keyword=$("feedback-search").value.trim().toLocaleLowerCase();
- const mode=$("feedback-pending").value||"priority";
- const scoped=rows.filter(row=>{
-  if(!annotate&&decision(row)!=="负反馈")return false;
+ const matches=rows.filter(row=>{
+  if(decision(row)!=="负反馈")return false;
   return !keyword||[row["事件ID"],...catalogPath(row),row["主意图"],row["学习建议"],feedbackText(row)].join(" ").toLocaleLowerCase().includes(keyword);
  });
- const suggested=annotate?scoped.filter(feedbackSuggested):[];
- const ordered=mode==="priority"||mode==="suggested"?[...suggested].sort((a,b)=>feedbackReviewPriority(b)-feedbackReviewPriority(a)||dateOf(b).localeCompare(dateOf(a))||String(a["事件ID"]).localeCompare(String(b["事件ID"]))):[];
- const matches=!annotate||mode==="all"?scoped:mode==="reviewed"?scoped.filter(feedbackHumanReviewed):mode==="suggested"?ordered:ordered.slice(0,FEEDBACK_REVIEW_LIMIT);
  const size=12,pages=Math.max(1,Math.ceil(matches.length/size));
  feedbackPage=Math.max(1,Math.min(feedbackPage,pages));
  const visible=matches.slice((feedbackPage-1)*size,feedbackPage*size);
- if(annotate&&!matches.some(r=>r["事件ID"]===feedbackSelected))feedbackSelected=visible[0]?.["事件ID"]||"";
- text("feedback-list-title",annotate?"负反馈标注台":"负反馈明细");
- text("feedback-list-note",annotate?mode==="priority"
-  ?"复核可按需进行。当前优先显示 "+num(matches.length)+" 条，主要关注支付、资金和明确业务异常线索。"
-  :mode==="suggested"?"疑似异常或待核仅作为可选复核线索，不影响已有初筛结果。"
-  :mode==="reviewed"?"显示已有人工结论的事件。"
-  :"可按需标注任意对话。":"这里只显示已经标为负反馈的事件。");
  text("feedback-list-count",num(matches.length)+" 条事件");
  text("feedback-list-page",feedbackPage+" / "+pages);
  $("feedback-list-prev").disabled=feedbackPage===1;$("feedback-list-next").disabled=feedbackPage===pages;
@@ -1470,61 +1453,18 @@ function renderFeedbackList(data,rows){
  body.replaceChildren(...visible.map(row=>{
   const tr=el("tr"),id=el("td"),button=el("button",row["事件ID"],"event-button");
   button.type="button";button.addEventListener("click",()=>{
-   if(annotate){feedbackSelected=row["事件ID"];renderFeedback()}
-   else if(data===source){openDetail(row)}
+   if(data===source){openDetail(row)}
    else {const evidence=feedbackSnapshotEvidence(row);displayEvent(evidence,evidence!==row)}
   });
   id.append(button,el("span",dateOf(row)||"日期未知","subtext"));
   const info=el("td"),path=catalogPath(row);
   info.append(el("strong",path[2]),el("span",path.slice(0,2).join(" / "),"subtext"));
-  const state=el("td"),d=decision(row);
-  state.append(pill(d,stateStyle(d)));
-  if(annotate&&row["学习建议"])state.append(el("span","规则建议："+row["学习建议"],"subtext"));
+   appendFeedbackToggle(info,row,"event-feedback");
   const desc=el("td"),utterance=feedbackText(row);
   const span=el("span",utterance||row["主意图"]||"暂无证据摘要","summary-text");span.title=utterance;desc.append(span);
-  if(annotate&&row["事件ID"]===feedbackSelected)tr.className="feedback-selected";
-  tr.append(id,info,state,desc);return tr;
+   tr.append(id,info,desc);return tr;
  }));
- if(!visible.length){const tr=el("tr"),td=el("td",annotate&&mode==="priority"?"当前范围没有优先复核项。可改选「全部对话」查看其他事件。":"没有符合当前筛选的事件。","empty");td.colSpan=4;tr.append(td);body.append(tr)}
- if(annotate){
-  renderFeedbackAnnotation(matches.find(row=>row["事件ID"]===feedbackSelected));
-  renderFeedbackRules();
- }
-}
-function renderFeedbackAnnotation(row){
- const panel=$("feedback-label-content");
- if(!row){
-  panel.replaceChildren(el("p","当前没有可标注的事件。","muted"));return;
- }
- const text=feedbackText(row),status=decision(row);
- const head=el("div","","panel-head");head.append(el("strong",row["事件ID"]),pill(status,stateStyle(status)));
- const actions=el("div","","feedback-label-actions");
- for(const label of FEEDBACK_STATES){
-  const b=el("button",label,"btn "+(label==="负反馈"?"primary":""));
-  b.type="button";b.disabled=feedbackSaving;
-  b.addEventListener("click",async()=>{
-   if(feedbackSaving)return;
-   feedbackSaving=true;
-   for(const c of actions.children)c.disabled=true;
-   try{
-    const durable=await saveFeedbackAnnotation(row,label);
-    toast(durable?"标注已保存，学习规则已重算":"标注仅保留在本页；可导出明细留存");
-   }catch(error){toast(error.message||"标注保存失败，请重试")}
-   finally{feedbackSaving=false;renderFeedback()}
-  });
-  actions.append(b)
- }
- panel.replaceChildren(head,el("p",catalogPath(row).join(" / "),"muted"),el("div",text||"当前只有事件索引。可导入对应明细查看证据；无原话的标注只用于统计。","evidence"),actions);
- if(row["学习规则"])panel.append(el("p","初筛学习规则："+row["学习规则"],"muted"));
-}
-function renderFeedbackRules(){
- const rules=compileFeedbackRules(),usable=[...feedbackMarks.values()].filter(x=>x.label!=="待核"&&x.features?.length).length;
- text("feedback-learning-metrics",num(usable)+" 条有证据标注 · "+num(rules.length)+" 条已生效规则");
- const target=$("feedback-learned-rules");
- target.replaceChildren(...rules.map(rule=>{
-  const li=el("li");li.append(el("strong",rule.topic+" / "+rule.signal+" · "+rule.label),el("span",rule.support+" 条支持，"+rule.opposition+" 条相反","muted"));return li;
- }));
- if(!rules.length)target.append(el("li","还没有达到启用条件的规则。","muted"));
+ if(!visible.length){const tr=el("tr"),td=el("td","没有符合当前筛选的事件。","empty");td.colSpan=3;tr.append(td);body.append(tr)}
 }
 function exportFeedbackMarks(){
  const data=feedbackDataset();
@@ -1539,11 +1479,11 @@ function wireFeedback(){
  for(let i=0;i<3;i++)$("feedback-l"+(i+1)).addEventListener("change",()=>{
   feedbackPath=feedbackPath.slice(0,i);
   const val=$("feedback-l"+(i+1)).value;if(val)feedbackPath.push(val);
-  feedbackPage=1;feedbackSelected="";renderFeedback();
+  feedbackPage=1;renderFeedback();
  });
  $("feedback-clear-class").addEventListener("click",()=>{feedbackPath=[];feedbackPage=1;renderFeedback()});
  $("feedback-source").addEventListener("change",()=>{
-  feedbackSource=$("feedback-source").value;feedbackPath=[];feedbackPage=1;feedbackSelected="";clearScope();renderFeedback();
+  feedbackSource=$("feedback-source").value;feedbackPath=[];feedbackPage=1;clearScope();renderFeedback();
  });
  $("feedback-history").addEventListener("change",async()=>{
   const id=$("feedback-history").value;
@@ -1555,23 +1495,22 @@ function wireFeedback(){
   if(feedbackCompareId===id)feedbackComparing=false;
   if(view==="feedback")renderFeedback();
  });
- $("feedback-search").addEventListener("input",()=>{feedbackPage=1;feedbackSelected="";renderFeedback()});
- $("feedback-pending").addEventListener("change",()=>{feedbackPage=1;feedbackSelected="";renderFeedback()});
- $("feedback-list-prev").addEventListener("click",()=>{feedbackPage--;feedbackSelected="";renderFeedback()});
- $("feedback-list-next").addEventListener("click",()=>{feedbackPage++;feedbackSelected="";renderFeedback()});
+ $("feedback-search").addEventListener("input",()=>{feedbackPage=1;renderFeedback()});
+ $("feedback-list-prev").addEventListener("click",()=>{feedbackPage--;renderFeedback()});
+ $("feedback-list-next").addEventListener("click",()=>{feedbackPage++;renderFeedback()});
  $("feedback-export").addEventListener("click",exportFeedbackMarks);
 }
 
 for(const b of document.querySelectorAll("[data-view]"))b.addEventListener("click",()=>setView(b.dataset.view));
 for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>b.closest("dialog").close());
 $("to-reviews").addEventListener("click",()=>setView("reviews"));
-for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).addEventListener(id==="query"?"input":"change",()=>{page=1;renderQueue()});
+for(const id of ["query","decision-filter","class-filter"])$(id).addEventListener(id==="query"?"input":"change",()=>{page=1;renderQueue()});
 $("class-filter").append(...[...new Set(catalogRules.map(rule=>rule[1])),"未标注业务"].map(name=>option(name)));
 $("prev").addEventListener("click",()=>{page--;renderQueue()});
 $("next").addEventListener("click",()=>{page++;renderQueue()});
 function switchDataset(next){
- source=linkFeedbackBatch(next);clearScope();feedbackPath=[];feedbackPage=1;feedbackSelected="";businessPath=[];businessFilter=null;lookupPage=1;lookupIntent="";$("catalog-query").value="";$("catalog-decision").value="";
- for(const id of ["query","decision-filter","class-filter","review-filter"])$(id).value="";
+ source=linkFeedbackBatch(next);clearScope();feedbackPath=[];feedbackPage=1;businessPath=[];businessFilter=null;lookupPage=1;lookupIntent="";$("catalog-query").value="";$("catalog-decision").value="";
+ for(const id of ["query","decision-filter","class-filter"])$(id).value="";
  catalogSourceMode="auto";feedbackSource=view==="feedback"&&!source.demo?"local":"auto";setView(view==="feedback"?"feedback":"business");
 }
 $("open-import").addEventListener("click",()=>{
