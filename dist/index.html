@@ -61,6 +61,7 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 .feedback-toggle{white-space:nowrap}.feedback-toggle[aria-pressed="true"]{color:#9e2535;background:#fff1f2;border-color:#f5c5cb}
 .feedback-toggle[aria-pressed="true"]:hover{background:#ffe5e9;border-color:#e8a5af}
 .event-feedback{margin-top:5px}
+.context-message{white-space:pre-wrap}
 @media(max-width:1020px){.feedback-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){.feedback-compare-grid{grid-template-columns:1fr}.feedback-section-head{flex-wrap:wrap}.feedback-toolbar .actions{margin-left:auto}}
 
@@ -180,7 +181,11 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <dialog class="modal" id="import-dialog"><form id="import-form"><div class="panel-head"><h2>导入与分析</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p>支持 Excel（.xlsx）和 CSV。原始聊天需有发送人、接收者、聊天类型、消息内容和消息时间。支持直接导入已有事件明细。</p><input id="import-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="选择聊天或事件文件" required><label class="batch-label" for="analysis-window">原始聊天归并窗口</label><select class="field" id="analysis-window"><option value="60">60 分钟</option><option value="90" selected>90 分钟</option><option value="120">120 分钟</option></select><p id="import-note"></p><div id="import-error" class="notice" role="alert"></div><div class="actions"><button class="btn primary" type="submit">导入并处理</button><button class="btn" type="button" id="show-demo">浏览演示</button></div></form></dialog>
 <dialog class="modal" id="export-dialog"><div class="panel-head"><h2>导出结果</h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div><p id="export-note"></p><div class="actions"><button class="btn primary" id="export-all" type="button">全部事件 CSV</button><button class="btn" id="export-filtered" type="button">当前筛选 CSV</button><button class="btn" id="export-json" type="button">Agent JSON</button></div></dialog>
 <dialog id="detail" aria-labelledby="detail-title"><form id="review-form"><header class="drawer-head"><div><div class="muted" id="detail-meta"></div><h2 id="detail-title">事件明细</h2></div><button type="button" class="btn close" data-close aria-label="关闭">×</button></header>
-<div class="drawer-body"><div class="actions" id="detail-tags"></div><h3 class="rule-line">上下文与证据</h3><div class="evidence" id="detail-text"></div><ul class="context-list" id="context-list" hidden aria-label="关联聊天时间线"></ul><dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">修改业务分类</h3>
+<div class="drawer-body"><div class="actions" id="detail-tags"></div>
+<h3 class="rule-line">对话原文</h3><ul class="context-list" id="context-list" hidden aria-label="对话原文时间线"></ul>
+<div id="detail-no-context" hidden><p id="detail-context-note" class="muted"></p><button class="btn" id="detail-import-evidence" type="button">导入含对话原文的文件</button></div>
+<section id="detail-summary" hidden><h3 class="rule-line">原话摘要</h3><div class="evidence" id="detail-text"></div></section>
+<dl class="refs" id="refs"></dl><p class="muted" id="detail-reason"></p><h3 class="rule-line" id="review-heading">修改业务分类</h3>
 <div class="edit-grid">
 <label><span id="review-label-1">一级业务域</span><select class="field" id="review-l1"></select></label>
 <label><span id="review-label-2">二级流程</span><select class="field" id="review-l2"></select></label>
@@ -190,8 +195,8 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <footer class="drawer-footer"><button class="btn" type="button" data-close>关闭</button><button class="btn primary" type="submit" id="review-submit">保存分类</button></footer></form></dialog>
 <dialog class="modal" id="catalog-event-dialog" aria-labelledby="catalog-event-title">
 <div class="panel-head"><h2 id="catalog-event-title"></h2><button class="btn close" type="button" data-close aria-label="关闭">×</button></div>
-<div id="catalog-event-data"></div><p>导入对应的本地分类明细，可核对原话摘要和证据行号。</p>
-<button class="btn primary" id="catalog-import-evidence" type="button">导入包含证据的明细</button></dialog>
+<div id="catalog-event-data"></div><h3>对话原文</h3><p class="muted">当前是 11 月分类索引。导入含对话原文的 11 月分类明细，即可逐条查看聊天内容。</p>
+<button class="btn primary" id="catalog-import-evidence" type="button">导入含对话原文的文件</button></dialog>
 <div id="toast" class="toast" hidden role="status"></div>
 <script>
 "use strict";
@@ -442,11 +447,13 @@ function openDetail(row){
  if(feedbackKey(row))appendFeedbackToggle(tags,row);
  else {const d=decision(row);tags.append(pill(d,stateStyle(d)))}
  if(row["业务校对时间"])tags.append(pill("业务已校对","done"));
- text("detail-text",row["外部证据摘要"]||"该事件没有可读摘要。");
+ const summary=row["外部证据摘要"]||"";
+ $("detail-summary").hidden=!summary;text("detail-text",summary);
  const refs=Object.entries({"业务分类":nativeBusinessPath(row).filter(Boolean).join(" / "),"主意图":row["主意图"],"业务证据行号":row["业务证据行号"],"外部消息原表行号":row["外部消息原表行号"],"负反馈证据行号":row["负反馈证据行号"],"回复候选行号":row["相关回复候选行号"],"关键词或证据":row["业务关键词"]||row["关键词或证据"],"处理结果":row["处理结果"]});
  $("refs").replaceChildren(...refs.flatMap(([k,v])=>[el("dt",k),el("dd",v||"—")]));
  text("detail-reason",row["判断依据"]||"");contextList(row);text("review-error","");setReviewFields(row);$("detail").showModal();
 }
+$("detail-import-evidence").addEventListener("click",()=>{$("detail").close();$("open-import").click()});
 $("review-l1").addEventListener("change",()=>{$("review-l2").value="";$("review-l3").value="";renderChoices()});
 $("review-l2").addEventListener("change",()=>{$("review-l3").value="";renderChoices()});
 $("review-l3").addEventListener("change",renderChoices);
@@ -587,7 +594,7 @@ function analyzeChat(raw,name,{windowMinutes=90,date1904=false}={}){
   const unique=JSON.stringify(values);
   if(seen.has(unique)){counters.duplicate++;continue}
   seen.add(unique);
-  const [sender,receiver,type,body,at]=values.map(v=>v.trim());
+  const [sender,receiver,type,,at]=values.map(v=>v.trim()),body=values[3];
   const time=parseChatTime(at,date1904);
   if(!sender||!receiver||!time||!type){counters.invalid++;continue}
   if(type==="内部单聊"){counters.internalChat++;continue}
@@ -596,7 +603,7 @@ function analyzeChat(raw,name,{windowMinutes=90,date1904=false}={}){
   const external=/(?:@微信|@)$/.test(sender);
   if(external)counters.external++;
   const clean=rawText(body), info=classifyMessage(clean);
-  messages.push({row,sender,receiver,body,text:clean,time,minutes:Date.parse(time.replace(" ","T")+"Z")/60000,key,type:group?"群聊":"外部单聊",external,info});
+   messages.push({row,sender,receiver,body,text:clean,time,minutes:Date.parse(time.replace(" ","T")+"Z")/60000,key,type:group?"群聊":"外部单聊",external,info});
  }
  messages.sort((a,b)=>a.minutes-b.minutes||b.row-a.row);
  const groups=new Map(),events=[],unbound=[];
@@ -641,14 +648,13 @@ function analyzeChat(raw,name,{windowMinutes=90,date1904=false}={}){
   const cat=negative?classification(e):["","","","",pending?"有疑似问题信号，需补充事实。":"未识别到明确负反馈，按业务咨询或代办候选记录。"];
   const first=e.messages[0], ext=e.messages.filter(m=>m.external), replies=e.messages.filter(m=>!m.external);
   const inline=(e.evidence[0]||first);
-  const context=[...new Map([...e.messages.slice(0,6),...replies.slice(0,4),...e.evidence.slice(0,5),...e.messages.slice(-4)].map(m=>[m.row,m])).values()].sort((a,b)=>a.minutes-b.minutes);
   return {
    "事件ID":"E"+String(i+1).padStart(5,"0"),"首条时间":e.first,"末条时间":e.end,"聊天类型":first.type,"会话代号":e.group.code,"会话名称":e.group.name,
    "业务主题":e.topic,"负反馈初判":negative?"是":pending?"待核":"未识别","一级分类":cat[0],"二级分类":cat[1],"三级分类":cat[2],
    "判断依据":cat[4],"关键词或证据":inline.info.hit,"外部证据摘要":inline.row+" "+cleanEvidence(inline.text),
    "外部消息原表行号":ext.map(m=>m.row).join(" "),"负反馈证据行号":e.evidence.map(m=>m.row).join(" "),"相关回复候选行号":replies.map(m=>m.row).join(" "),
    "处理结果":e.closed?"用户确认恢复":"未确认","校对状态":"待逐条校对","人工修订":"","初筛等级":cat[3],
-   "关联上下文":JSON.stringify(context.map(m=>({row:m.row,time:m.time,role:m.external?"外部用户":"内部回复",link:m.link,message:cleanEvidence(m.text)})))
+   "关联上下文":JSON.stringify(e.messages.map(m=>({row:m.row,time:m.time,role:m.external?"外部用户":"内部回复",link:m.link,message:m.body})))
   };
  });
  return {name,demo:false,headers:[...new Set([...columns,"会话名称",...ANALYSIS_FIELDS])],rows,origin:"raw",analysis:{...counters,windowMinutes,unique:seen.size,unbound},importedAt:new Date().toISOString()};
@@ -809,12 +815,14 @@ function renderRankings(rows){
 function contextList(row){
  let context;
  try{context=JSON.parse(row["关联上下文"]||"[]")}catch{context=[]}
+ const messages=Array.isArray(context)?context.filter(msg=>msg&&typeof msg.message==="string"&&msg.message.trim()):[];
  const target=$("context-list");target.replaceChildren();
- if(!Array.isArray(context)||!context.length){target.hidden=true;return}
- target.hidden=false;target.append(el("h4","时间线"));
- for(const msg of context.slice(0,30)){
+ target.hidden=!messages.length;
+ $("detail-no-context").hidden=Boolean(messages.length);
+ text("detail-context-note",messages.length?"":row["外部证据摘要"]?"当前文件有原话摘要。导入含原文的批次可查看逐条消息。":"当前事件没有保存逐条消息。请导入原始聊天或含原文的事件明细。");
+ for(const msg of messages){
   const item=el("li","",msg.role==="外部用户"?"context-external":"context-internal");
-  item.append(el("div",[msg.time,msg.role,"原表第 "+msg.row+" 行",msg.link].filter(Boolean).join(" · "),"subtext"),el("div",String(msg.message||"")));
+  item.append(el("div",[msg.time,msg.role,msg.row?"原表第 "+msg.row+" 行":"",msg.link].filter(Boolean).join(" · "),"subtext"),el("div",msg.message,"context-message"));
   target.append(item);
  }
 }
@@ -969,6 +977,7 @@ const novemberLegacyDigest="03e738bd03cd527485a476a1d366117bb074b4a9e95f1c4dd20b
 let catalogSourceMode="auto";
 const scopedLocal=()=>!source.demo&&source.rows.length>0;
 const hasCatalogLabels=data=>data.rows.some(row=>row["业务一级"]||row["校对业务一级"]);
+const defaultLocalBatch=()=>source.origin==="raw"||hasCatalogLabels(source);
 const catalogByEvent=new Map(catalogRows.map(row=>[row["事件ID"],row]));
 const catalogSourceFields=[...BUSINESS_FIELDS,"业务分类代码","业务分类状态","主意图"];
 async function restoreNovemberLabels(data){
@@ -985,8 +994,18 @@ async function restoreNovemberLabels(data){
   return {...row,...Object.fromEntries(catalogSourceFields.map(key=>[key,known[key]]))};
  })};
 }
+function addNovemberContext(imported){
+ if(imported.referenceBatch!==SNAPSHOT_KEY||!imported.headers.includes("关联上下文"))return imported;
+ const current=source.referenceBatch===SNAPSHOT_KEY?source:savedReal;
+ if(current?.referenceBatch!==SNAPSHOT_KEY)return imported;
+ const context=new Map(imported.rows.map(row=>[row["事件ID"],row["关联上下文"]]));
+ return {...current,headers:[...new Set([...current.headers,"关联上下文"])],rows:current.rows.map(row=>{
+  const messages=context.get(row["事件ID"]);
+  return messages?{...row,"关联上下文":messages}:row;
+ })};
+}
 function businessImported(){
- return scopedLocal()&&(catalogSourceMode==="local"||catalogSourceMode==="auto"&&hasCatalogLabels(source));
+ return scopedLocal()&&(catalogSourceMode==="local"||catalogSourceMode==="auto"&&defaultLocalBatch());
 }
 const scopeBusinessRows=()=>businessImported()?source.rows:catalogRows;
 const catalogDecisionOptions=[["","全部对话"],["负反馈","负反馈"],["other","其余对话"]];
@@ -1015,7 +1034,7 @@ function renderCatalogSource(){
  control.value=local?"local":"snapshot";
  if(local){
   text("dataset",source.name);
-  text("business-note",source.catalogRestored?"已核对并补回此旧版批次的 11 月分类。既有标注、校对记录和证据均可继续使用。":hasCatalogLabels(source)?"全部事件共用业务三级分类。「负反馈标注」只筛选对应事件。":"此本地批次尚无分类结果。可以逐条补分，或切回「11 月已分类明细」查看原统计。");
+  text("business-note",source.catalogRestored?"已匹配 11 月业务分类，点击事件编号可以查看本地证据。":hasCatalogLabels(source)?"点击事件编号查看对话。「负反馈标注」可筛选对应事件。":"当前显示本地批次。点击事件编号查看对话，可以按需补充业务分类。");
  }else{
   text("dataset","2026 年 11 月 1 日至 30 日 · 已分类明细");
   text("business-note",scopedLocal()&&!hasCatalogLabels(source)?"本地旧批次缺少业务分类字段。当前显示 11 月已分类明细，可从数据范围切换批次。":"按业务分类浏览全部对话。选择「负反馈」可在同一分类下筛选对应事件。");
@@ -1049,6 +1068,8 @@ function renderSelectors(){
 }
 function displayEvent(row,useLocal=businessImported()){
  if(useLocal){openDetail(row);return}
+ const localRow=feedbackSnapshotEvidence(row);
+ if(localRow!==row){openDetail(localRow);return}
  text("catalog-event-title",row["事件ID"]);
  const d=el("dl","","refs");
  for(const [label,value] of [
@@ -1086,7 +1107,7 @@ function renderBusinessEvents(){
  text("catalog-results",num(rows.length)+" 条事件");
  text("catalog-page",lookupPage+" / "+pages);
  $("catalog-prev").disabled=lookupPage===1;$("catalog-next").disabled=lookupPage===pages;
- text("catalog-events-note",businessImported()?"点击事件 ID 查看原话摘要和原表证据。":"11 月分类索引 · 导入本地明细后可查看原话和证据行号");
+ text("catalog-events-note",businessImported()?"点击事件编号查看对话。":"11 月分类索引 · 导入含原文的 11 月明细后可查看对话");
  $("catalog-intent-pill").hidden=!lookupIntent;text("catalog-intent-label",lookupIntent);
 }
 function wireCatalog(){
@@ -1307,7 +1328,7 @@ let feedbackTab="overview",feedbackPath=[],feedbackPage=1,feedbackSource="auto";
 let feedbackCompareId="",feedbackCompare=null,feedbackComparing=false;
 const feedbackStoredSnapshot={name:"11 月已分类明细",rows:catalogRows};
 function feedbackDataset(){
- return scopedLocal()&&(feedbackSource==="local"||feedbackSource==="auto"&&hasCatalogLabels(source))?source:feedbackStoredSnapshot;
+ return scopedLocal()&&(feedbackSource==="local"||feedbackSource==="auto"&&defaultLocalBatch())?source:feedbackStoredSnapshot;
 }
 const feedbackDateKey=t=>new Date(t).toISOString().slice(0,10);
 const feedbackDay=86400000;
@@ -1453,8 +1474,7 @@ function renderFeedbackList(data,rows){
  body.replaceChildren(...visible.map(row=>{
   const tr=el("tr"),id=el("td"),button=el("button",row["事件ID"],"event-button");
   button.type="button";button.addEventListener("click",()=>{
-   if(data===source){openDetail(row)}
-   else {const evidence=feedbackSnapshotEvidence(row);displayEvent(evidence,evidence!==row)}
+   displayEvent(row,data===source);
   });
   id.append(button,el("span",dateOf(row)||"日期未知","subtext"));
   const info=el("td"),path=catalogPath(row);
@@ -1531,7 +1551,8 @@ $("import-form").addEventListener("submit",async e=>{
  const submit=e.submitter;submit.disabled=true;submit.textContent="正在处理…";
  try{
   await new Promise(resolve=>requestAnimationFrame(resolve));
-  const next=makeBatch(applyFeedbackLearning(await restoreNovemberLabels(await readImportFile(f))));let durable=false;
+  const imported=await restoreNovemberLabels(await readImportFile(f));
+  const next=makeBatch(applyFeedbackLearning(addNovemberContext(imported)));let durable=false;
   if(next.origin==="raw"&&!next.rows.length)throw Error("未识别到可归并的外部业务事件。请检查发送人标记、日期和消息内容。");
   try{await writeBatch(next);durable=true}catch{}
   savedReal=next;switchDataset(next);$("import-dialog").close();
