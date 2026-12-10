@@ -48,6 +48,18 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
  main{padding-top:13px}
 }
 @media(max-width:630px){main{padding-inline:12px}.mast{align-items:flex-start;flex-direction:column;padding-bottom:12px}.hero{margin-top:18px;align-items:flex-start}.hero h1{font-size:25px}.metrics,.charts{grid-template-columns:1fr 1fr;gap:9px}.charts,.rules-grid{grid-template-columns:1fr}.metric strong{font-size:25px}.metric-head span:last-child{display:none}.summary-text{max-width:203px}.filters .field.search{flex-basis:100%}.panel{padding-inline:12px}.queue{padding:0}.panel-head .legend{justify-content:flex-end}.pager{padding-inline:10px;font-size:13px}}
+@media(min-width:851px) and (hover:hover) and (pointer:fine){
+ .layout{--rail-width:72px;--expanded-width:240px;grid-template-columns:var(--rail-width) minmax(0,1fr)}
+ .sidebar{grid-template-columns:minmax(0,1fr);width:var(--rail-width);padding-inline:12px;z-index:5;overflow:hidden;transition:width 220ms ease-out,box-shadow 220ms ease-out}
+ .sidebar:is(:hover,:has(:focus-visible)){width:var(--expanded-width);box-shadow:8px 0 24px #101a312e}
+ .sidebar-text{flex:none;white-space:nowrap;opacity:0;transition:opacity 140ms ease-out}
+ .sidebar:is(:hover,:has(:focus-visible)) .sidebar-text{opacity:1;transition-delay:80ms}
+ .brand{padding-inline:4px}.side-foot{padding-inline:7px}
+ .nav-group-links{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar,.sidebar .sidebar-text{transition:none}
+}
  
 .scope-bar{margin:0 0 16px;padding:11px 13px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--line);border-radius:11px}
 .scope-bar label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.scope-bar input{max-width:153px}
@@ -102,28 +114,28 @@ dialog{border:0;background:#fff;color:var(--ink);padding:0;max-height:100dvh;box
 <body>
 <div class="layout">
 <aside class="sidebar">
-  <div class="brand"><div class="mark" aria-hidden="true">桔</div><div><b>小桔 SaaS</b><small>运营工作台</small></div></div>
+  <div class="brand"><div class="mark" aria-hidden="true">桔</div><div class="sidebar-text"><b>小桔 SaaS</b><small>运营工作台</small></div></div>
   <nav class="nav" aria-label="工作台导航">
     <section class="nav-group" aria-labelledby="nav-analysis-title">
-      <h2 class="nav-group-title" id="nav-analysis-title" lang="en">Analysis</h2>
+      <h2 class="nav-group-title sidebar-text" id="nav-analysis-title" lang="en">Analysis</h2>
       <div class="nav-group-links">
-        <button type="button" data-view="business" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span>全量对话分类</button>
-        <button type="button" data-view="feedback"><span class="nav-symbol" aria-hidden="true">!</span>负反馈</button>
-        <button type="button" data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span>群聚合</button>
-        <button type="button" data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span>事件明细</button>
+        <button type="button" data-view="business" aria-current="page"><span class="nav-symbol" aria-hidden="true">▦</span><span class="sidebar-text">全量对话分类</span></button>
+        <button type="button" data-view="feedback"><span class="nav-symbol" aria-hidden="true">!</span><span class="sidebar-text">负反馈</span></button>
+        <button type="button" data-view="groups"><span class="nav-symbol" aria-hidden="true">▥</span><span class="sidebar-text">群聚合</span></button>
+        <button type="button" data-view="reviews"><span class="nav-symbol" aria-hidden="true">≡</span><span class="sidebar-text">事件明细</span></button>
       </div>
     </section>
     <section class="nav-group" aria-labelledby="nav-data-title">
-      <h2 class="nav-group-title" id="nav-data-title" lang="en">Data &amp; Rules</h2>
+      <h2 class="nav-group-title sidebar-text" id="nav-data-title" lang="en">Data &amp; Rules</h2>
       <div class="nav-group-links">
-        <button type="button" data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span>导入与分析</button>
-        <button type="button" data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span>判断规则</button>
+        <button type="button" data-view="imports"><span class="nav-symbol" aria-hidden="true">＋</span><span class="sidebar-text">导入与分析</span></button>
+        <button type="button" data-view="rules"><span class="nav-symbol" aria-hidden="true">◇</span><span class="sidebar-text">判断规则</span></button>
       </div>
     </section>
   </nav>
   <footer class="side-foot" aria-label="当前用户">
     <span class="user-avatar" aria-hidden="true">我</span>
-    <div><b>当前用户</b><small>本机存储</small></div>
+    <div class="sidebar-text"><b>当前用户</b><small>本机存储</small></div>
   </footer>
 </aside>
 <main>
